@@ -123,8 +123,10 @@ public class TestCategoriaRepository extends TestSpringContext {
 	public void testDeleteById() {
 		Empresa empresa = empresaRepository.findById(1L).get();
 		
+		String nome = "Limpeza " + System.nanoTime();
+		
 		Categoria categoria = new Categoria();
-		categoria.setNome("Limpeza");
+		categoria.setNome(nome);
 		categoria.setEmpresa(empresa);
 		
 		categoria = categoriaRepository.saveAndFlush(categoria);
@@ -132,11 +134,11 @@ public class TestCategoriaRepository extends TestSpringContext {
 		assertNotNull(categoria);
 		assertNotNull(categoria.getNome());
 		assertTrue(categoria.getId() > 0);
-		assertEquals("Limpeza", categoria.getNome());
+		assertEquals(nome, categoria.getNome());
 		
 		categoriaRepository.deleteByIdAndEmpresa(categoria.getId(), empresa.getId());
 		
-		boolean existeCategoria = categoriaRepository.existePorNome("Limpeza", empresa.getId());
+		boolean existeCategoria = categoriaRepository.existePorNome(nome, empresa.getId());
 		
 		System.out.println("Existe por Nome DeleteByIdEmpresa: " + existeCategoria);
 		
