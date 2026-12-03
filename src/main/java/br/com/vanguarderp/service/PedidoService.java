@@ -32,7 +32,6 @@ import br.com.vanguarderp.util.UsuarioUtil;
 @Transactional(readOnly = true)
 public class PedidoService {
 
-	/* Pedido nesses status está encerrado: não aceita alteração nem nos dados nem nos itens */
 	public static final Set<StatusPedido> STATUS_ENCERRADOS = EnumSet.of(StatusPedido.CANCELADO, StatusPedido.ENTREGUE);
 
 	private static final Map<String, String> CAMPOS_ORDENACAO = Map.of(
@@ -150,7 +149,6 @@ public class PedidoService {
 		pedido.setCliente(cliente);
 	}
 
-	/* Chamado pelo ItemPedidoService sempre que um item entra, muda ou sai do pedido */
 	@Transactional
 	public void recalcularTotais(Long idPedido, Long idEmpresa) {
 		Pedido pedido = pedidoRepository.buscarPorId(idPedido, idEmpresa)

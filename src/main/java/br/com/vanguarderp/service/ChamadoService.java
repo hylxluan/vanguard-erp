@@ -29,10 +29,8 @@ import br.com.vanguarderp.util.UsuarioUtil;
 @Transactional(readOnly = true)
 public class ChamadoService {
 
-	/* Ao entrar num desses status o chamado registra data e usuário de fechamento */
 	private static final Set<StatusChamado> STATUS_FECHAMENTO = EnumSet.of(StatusChamado.RESOLVIDO, StatusChamado.FECHADO, StatusChamado.CANCELADO);
 
-	/* Chamado fechado ou cancelado não aceita alteração nem mensagens novas */
 	public static final Set<StatusChamado> STATUS_ENCERRADOS = EnumSet.of(StatusChamado.FECHADO, StatusChamado.CANCELADO);
 
 	private static final Map<String, String> CAMPOS_ORDENACAO = Map.of(
@@ -94,7 +92,6 @@ public class ChamadoService {
 			chamado.setDataFechamento(LocalDate.now());
 			chamado.setUsuarioFechamento(buscarUsuario(usuarioLogadoService.getIdUsuarioLogado(), idEmpresa, "Usuário logado"));
 		} else if (!STATUS_FECHAMENTO.contains(novoStatus)) {
-			/* Chamado resolvido que voltou para atendimento: limpa o fechamento */
 			chamado.setDataFechamento(null);
 			chamado.setUsuarioFechamento(null);
 		}

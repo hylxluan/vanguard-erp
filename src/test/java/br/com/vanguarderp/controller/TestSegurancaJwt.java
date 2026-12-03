@@ -36,12 +36,6 @@ import br.com.vanguarderp.service.JwtService;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
-/**
- * Testes com a cadeia de filtros do Spring Security LIGADA (JwtFilter + SecurityConfig),
- * diferente dos outros testes de controller. Faz login de verdade, usa o JWT devolvido e
- * confere autenticação, validação do token, perfil de acesso e isolamento entre empresas.
- * Continua no PostgreSQL real com rollback no final de cada teste (inclusive o access_token gravado no login).
- */
 public class TestSegurancaJwt extends BaseControllerTest {
 
 	private static final String MSG_NAO_AUTENTICADO = "Usuário não autenticado ou token inválido!";
@@ -61,7 +55,6 @@ public class TestSegurancaJwt extends BaseControllerTest {
 
 	private MockMvc mvc;
 
-	/* Admin criado no próprio teste (senha conhecida), sem depender da senha do usuário 1 do banco local */
 	private Usuario admin;
 
 	private Usuario admin() {
@@ -75,7 +68,6 @@ public class TestSegurancaJwt extends BaseControllerTest {
 		return admin().getLogin();
 	}
 
-	/* Aqui ninguém entra "logado" pelo SecurityContext: a autenticação tem que vir do token */
 	@Override
 	@BeforeEach
 	public void autenticarAdminPorPadrao() {
@@ -112,8 +104,6 @@ public class TestSegurancaJwt extends BaseControllerTest {
 				.signWith(Keys.hmacShaKeyFor(chave))
 				.compact();
 	}
-
-	/* ---------- login ---------- */
 
 	@Test
 	public void loginGeraTokenComClaimsDoUsuarioEEmpresa() throws Exception {
@@ -155,8 +145,6 @@ public class TestSegurancaJwt extends BaseControllerTest {
 				.andExpect(status().isForbidden())
 				.andExpect(jsonPath("$.message").value("Usuário está bloqueado ou inativo!"));
 	}
-
-	/* ---------- validação do token ---------- */
 
 	@Test
 	public void rotaProtegidaSemTokenRetorna401() throws Exception {
@@ -200,7 +188,6 @@ public class TestSegurancaJwt extends BaseControllerTest {
 				.andExpect(jsonPath("$.message").value("Token inválido ou expirado"));
 	}
 
-	/* Assinatura válida mas não é o token salvo no último login (ex.: token forjado com a chave vazada ou de sessão antiga) */
 	@Test
 	public void tokenValidoQueNaoEhOUltimoLoginRetorna401() throws Exception {
 		token(loginAdmin(), SENHA_PADRAO);
@@ -215,7 +202,6 @@ public class TestSegurancaJwt extends BaseControllerTest {
 	@Test
 	public void novoLoginInvalidaOTokenAnterior() throws Exception {
 		String primeiro = token(loginAdmin(), SENHA_PADRAO);
-		/* o iat do JWT tem precisão de segundos: sem a espera os dois tokens sairiam idênticos */
 		Thread.sleep(1100);
 		String segundo = token(loginAdmin(), SENHA_PADRAO);
 		assertNotEquals(primeiro, segundo);
@@ -227,8 +213,6 @@ public class TestSegurancaJwt extends BaseControllerTest {
 		getComToken("/api/produto/listar", segundo)
 				.andExpect(status().isOk());
 	}
-
-	/* ---------- perfil de acesso ---------- */
 
 	@Test
 	public void adminComTokenAcessaRotasComunsEDeAdmin() throws Exception {
@@ -242,7 +226,6 @@ public class TestSegurancaJwt extends BaseControllerTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[?(@.acesso == 'ROLE_ADMIN')]").exists());
 
-		/* passou da autorização e chegou na regra de negócio */
 		deleteComToken("/api/produto/deletarPorId/" + ID_INEXISTENTE, token)
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Produto não encontrado para a empresa logada, portanto não pode ser deletado."));
@@ -264,12 +247,10 @@ public class TestSegurancaJwt extends BaseControllerTest {
 		getComToken("/api/roleUsuario/listarPorUsuario/" + usuario.getId(), token)
 				.andExpect(status().isForbidden());
 
-		/* regra por URL do SecurityConfig: /api/admin/** exige ROLE_ADMIN */
 		getComToken("/api/admin/qualquer", token)
 				.andExpect(status().isForbidden());
 	}
 
-	/* Perfis são relidos do banco a cada requisição: promover o usuário vale sem precisar de novo login */
 	@Test
 	public void perfilConcedidoValeNaProximaRequisicaoComOMesmoToken() throws Exception {
 		Usuario usuario = criarUsuario("ROLE_USER");
@@ -306,8 +287,6 @@ public class TestSegurancaJwt extends BaseControllerTest {
 				.andExpect(jsonPath("$.message").value("Usuário está bloqueado ou inativo!"));
 	}
 
-	/* ---------- multiempresa ---------- */
-
 	@Test
 	public void dadosDeOutraEmpresaNaoSaoVisiveisNemAlteraveis() throws Exception {
 		Pessoa pessoaEmpresa2 = criarPessoa("Empresa Dois LTDA " + sufixo());
@@ -340,7 +319,6 @@ public class TestSegurancaJwt extends BaseControllerTest {
 		deleteComToken("/api/produto/deletarPorId/" + idProduto2, token)
 				.andExpect(status().isBadRequest());
 
-		/* também não dá para usar a categoria da outra empresa num produto novo */
 		mvc.perform(post("/api/produto/cadastrar").header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
 						.contentType(MediaType.APPLICATION_JSON)
 						.content(objectMapper.objetoParaJson(mapa("nome", "Produto Invasor " + sufixo(), "imagem", "x.png",

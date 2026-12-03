@@ -141,7 +141,6 @@ public class TestItemPedidoController extends BaseControllerTest {
 				.andExpect(jsonPath("$.message").value("Pedido não encontrado para a empresa logada."));
 	}
 
-	/* Remover item faz parte de editar o pedido, então o usuário comum (vendedor) também pode */
 	@Test
 	public void deletarComoUsuarioComumRecalculaPedido() throws Exception {
 		Pedido pedido = criarPedido(StatusPedido.PENDENTE);

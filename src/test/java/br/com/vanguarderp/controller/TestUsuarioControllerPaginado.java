@@ -26,10 +26,6 @@ import br.com.vanguarderp.model.Usuario;
 import br.com.vanguarderp.repository.UsuarioRepository;
 import br.com.vanguarderp.security.UsuarioAutenticado;
 
-/**
- * Testes do GET /api/usuario/paginado variando os request params
- * (page, size, sort, direction). Usa o usuário 1 (empresa 1) do V1__init.sql como logado.
- */
 public class TestUsuarioControllerPaginado extends TestSpringContext {
 
 	private static final String URL = "/api/usuario/paginado";
@@ -59,8 +55,6 @@ public class TestUsuarioControllerPaginado extends TestSpringContext {
 	public void limparAutenticacao() {
 		SecurityContextHolder.clearContext();
 	}
-
-	/* ---------- Cenários de sucesso ---------- */
 
 	@Test
 	public void semParametrosUsaDefaultsPage0Size10IdDesc() throws Exception {
@@ -165,8 +159,6 @@ public class TestUsuarioControllerPaginado extends TestSpringContext {
 				.andExpect(jsonPath("$[0].senha").value("*****"));
 	}
 
-	/* ---------- Cenários de erro (400) ---------- */
-
 	@Test
 	public void pageNegativaRetorna400() throws Exception {
 		perform("-1", "10", "id", "asc")
@@ -214,8 +206,6 @@ public class TestUsuarioControllerPaginado extends TestSpringContext {
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Valor 'abc' inválido para o parâmetro 'page'."));
 	}
-
-	/* ---------- Helpers ---------- */
 
 	private ResultActions perform(String page, String size, String sort, String direction) throws Exception {
 		return mockMvc.perform(get(URL)

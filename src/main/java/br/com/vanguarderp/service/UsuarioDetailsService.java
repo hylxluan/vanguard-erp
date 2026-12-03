@@ -39,7 +39,6 @@ public class UsuarioDetailsService implements UserDetailsService {
 		return usuarioRecuperado;
 	}
 
-	/* Só o último token gerado no login fica salvo em access_token; qualquer token anterior é rejeitado */
 	public void validarTokenAtual(String token) {
 		Long idUsuario = jwtService.extrairUsuarioId(token);
 		Long idEmpresa = jwtService.extrairEmpresaId(token);

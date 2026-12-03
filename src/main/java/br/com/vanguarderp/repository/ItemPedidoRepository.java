@@ -66,7 +66,6 @@ public interface ItemPedidoRepository extends JpaVanguardRepository<ItemPedido, 
     void deleteByIdAndPedido(@Param("id") Long id, @Param("idPedido") Long idPedido, @Param("idEmpresa") Long idEmpresa);
 
 
-    /* Mesmo produto não pode aparecer duas vezes no mesmo pedido: altera-se a quantidade do item existente */
     @Query("select count(c.id) > 0 from ItemPedido c where c.empresa.id = :idEmpresa and c.pedido.id = :idPedido "
             + " and c.produto.id = :idProduto and (:id is null or c.id <> :id)")
     boolean existePorProdutoNoPedido(@Param("idProduto") Long idProduto, @Param("idPedido") Long idPedido,

@@ -18,7 +18,6 @@ import br.com.vanguarderp.dto.RoleUsuarioDTO;
 import br.com.vanguarderp.service.RoleUsuarioService;
 import jakarta.validation.Valid;
 
-/* Gestão dos perfis de acesso dos usuários da empresa: só administrador */
 @RestController
 @RequestMapping("/api/roleUsuario")
 @PreAuthorize("hasAuthority('ROLE_ADMIN')")

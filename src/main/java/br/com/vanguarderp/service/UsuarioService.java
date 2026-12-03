@@ -272,7 +272,6 @@ public class UsuarioService {
 		}
 
 		clienteFuncionarioService.removeUsuarioClienteFuncionario(id, idEmpresa);
-		/* role_usuario tem FK para usuario: sem isso o delete do usuário sempre falha */
 		roleUsuarioService.removerTodosPerfisDoUsuario(id, idEmpresa);
 		usuarioRepository.deleteById(id, idEmpresa);
 	}
@@ -289,7 +288,6 @@ public class UsuarioService {
 		return converterListaUsuariosDTO(usuarioRepository.listarPaginado(empresaId, pageable).getContent());
 	}
 
-	/* O campo de ordenação vai concatenado no JPQL, então só aceita campos da whitelist */
 	private static final Map<String, String> CAMPOS_ORDENACAO_USUARIO = Map.of(
 			"id", "id",
 			"login", "login",

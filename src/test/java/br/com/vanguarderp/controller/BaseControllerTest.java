@@ -62,18 +62,10 @@ import br.com.vanguarderp.util.ObjectMapperUtil;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
-/**
- * Base dos testes de controller: banco PostgreSQL real, sem mocks.
- * Cada teste roda dentro da transação do TestSpringContext e sofre rollback no final,
- * então os dados criados pelas fábricas abaixo nunca ficam no banco.
- *
- * Usuário 1 do V1__init.sql (empresa 1) é o ROLE_ADMIN; o ROLE_USER é criado no próprio teste.
- */
 public abstract class BaseControllerTest extends TestSpringContext {
 
 	protected static final Long EMPRESA_ID = 1L;
 	protected static final Long ADMIN_ID = 1L;
-	/* Hash Argon2 de "sport clube do recife" (mesma senha dos usuários do V1__init.sql) */
 	protected static final String SENHA_PADRAO = "sport clube do recife";
 	protected static final String HASH_SENHA_PADRAO = "$argon2id$v=19$m=19456,t=2,p=1$h55mNr9p4WLZdKJPl+FWRw$Co3DLQBZNFuNWvmAZZqIivAg48mIpOYyId+Msxg5nZs";
 	protected static final long ID_INEXISTENTE = 999999999L;
@@ -131,7 +123,6 @@ public abstract class BaseControllerTest extends TestSpringContext {
 
 	protected Usuario usuarioLogado;
 
-	/* Usuário ROLE_USER criado sob demanda dentro da transação do teste */
 	private Usuario usuarioComum;
 
 	@BeforeEach
@@ -155,7 +146,6 @@ public abstract class BaseControllerTest extends TestSpringContext {
 		autenticarComo(usuarioComum().getId());
 	}
 
-	/* Coloca no SecurityContext o mesmo principal que o JwtFilter montaria para esse usuário */
 	protected void autenticarComo(Long idUsuario) {
 		UsernamePasswordAuthenticationToken auth = new TransactionTemplate(transactionManager).execute(tx -> {
 			Usuario usuario = usuarioRepository.buscarPorId(idUsuario, EMPRESA_ID).orElseThrow();
@@ -167,8 +157,6 @@ public abstract class BaseControllerTest extends TestSpringContext {
 
 		SecurityContextHolder.getContext().setAuthentication(auth);
 	}
-
-	/* ---------- Requisições ---------- */
 
 	protected ResultActions postJson(String url, Object body) throws Exception {
 		String json = body instanceof String s ? s : objectMapper.objetoParaJson(body);
@@ -200,12 +188,10 @@ public abstract class BaseControllerTest extends TestSpringContext {
 		return mapa;
 	}
 
-	/* Sufixo curto e único para campos com unique constraint (cpf tem no máximo 20 caracteres) */
 	protected static String sufixo() {
 		return Long.toString(System.nanoTime(), 36);
 	}
 
-	/* CPF com dígitos verificadores válidos (o model Pessoa valida com @CPF) */
 	protected static String cpfValido() {
 		int[] d = new int[11];
 		java.util.concurrent.ThreadLocalRandom random = java.util.concurrent.ThreadLocalRandom.current();
@@ -219,7 +205,6 @@ public abstract class BaseControllerTest extends TestSpringContext {
 		return juntar(d);
 	}
 
-	/* CNPJ numérico com dígitos verificadores válidos (o model Pessoa valida com @CNPJ) */
 	protected static String cnpjValido() {
 		int[] d = new int[14];
 		java.util.concurrent.ThreadLocalRandom random = java.util.concurrent.ThreadLocalRandom.current();
@@ -247,8 +232,6 @@ public abstract class BaseControllerTest extends TestSpringContext {
 		}
 		return sb.toString();
 	}
-
-	/* ---------- Fábricas de dados (gravam direto pelo repository, dentro da transação do teste) ---------- */
 
 	protected Empresa empresa() {
 		return empresaRepository.buscarPorId(EMPRESA_ID);
@@ -359,7 +342,6 @@ public abstract class BaseControllerTest extends TestSpringContext {
 		roleUsuario.setAcesso(roleRepository.buscaPorAcesso(acesso).get(0));
 		roleUsuarioRepository.saveAndFlush(roleUsuario);
 
-		/* recarrega a lista de acessos (ManyToMany) que acabou de ganhar o perfil */
 		entityManager.refresh(usuario);
 		return usuario;
 	}

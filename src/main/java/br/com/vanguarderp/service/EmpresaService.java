@@ -12,11 +12,6 @@ import br.com.vanguarderp.exceptions.MsgApiException;
 import br.com.vanguarderp.model.Empresa;
 import br.com.vanguarderp.repository.EmpresaRepository;
 
-/**
- * Empresa é o tenant: cada usuário só enxerga e altera a própria empresa.
- * Cadastro, exclusão, plano e bloqueio não são expostos pela API porque dependem
- * de um perfil acima do ROLE_ADMIN da empresa (gestão da plataforma), que ainda não existe.
- */
 @Service
 @Transactional(readOnly = true)
 public class EmpresaService {

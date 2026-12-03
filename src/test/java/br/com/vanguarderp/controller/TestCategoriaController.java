@@ -30,10 +30,6 @@ import br.com.vanguarderp.repository.CategoriaRepository;
 import br.com.vanguarderp.repository.UsuarioRepository;
 import br.com.vanguarderp.security.UsuarioAutenticado;
 
-/**
- * Testes de POST /api/categoria/cadastrar e /api/categoria/atualizar.
- * Usa o usuário 1 (empresa 1) do V1__init.sql como logado.
- */
 public class TestCategoriaController extends TestSpringContext {
 
 	private static final String URL_CADASTRAR = "/api/categoria/cadastrar";
@@ -61,7 +57,6 @@ public class TestCategoriaController extends TestSpringContext {
 
 	@BeforeEach
 	public void autenticarUsuario() {
-		// TransactionTemplate para funcionar também no teste NOT_SUPPORTED (sem sessão aberta)
 		UsernamePasswordAuthenticationToken auth = new TransactionTemplate(transactionManager).execute(tx -> {
 			usuario = usuarioRepository.buscarPorId(1L, 1L).orElseThrow();
 			UsuarioAutenticado principal = new UsuarioAutenticado(usuario);
@@ -75,8 +70,6 @@ public class TestCategoriaController extends TestSpringContext {
 	public void limparAutenticacao() {
 		SecurityContextHolder.clearContext();
 	}
-
-	/* ---------- cadastrar ---------- */
 
 	@Test
 	public void cadastrarNomeNovoRetorna200() throws Exception {
@@ -106,8 +99,6 @@ public class TestCategoriaController extends TestSpringContext {
 				.andExpect(status().isBadRequest());
 	}
 
-	/* ---------- atualizar ---------- */
-
 	@Test
 	public void atualizarParaNomeNovoRetorna200() throws Exception {
 		Categoria cat = criarCategoria("Cat Antiga " + System.nanoTime());
@@ -122,7 +113,6 @@ public class TestCategoriaController extends TestSpringContext {
 	public void atualizarMantendoOMesmoNomeRetorna200() throws Exception {
 		Categoria cat = criarCategoria("Cat Mesmo Nome " + System.nanoTime());
 
-		// só muda maiúsculas/minúsculas — é a mesma categoria, não deveria acusar duplicidade
 		postJson(URL_ATUALIZAR, "{\"id\": " + cat.getId() + ", \"nome\": \"" + cat.getNome().toUpperCase() + "\"}")
 				.andExpect(status().isOk());
 	}
@@ -149,10 +139,6 @@ public class TestCategoriaController extends TestSpringContext {
 				.andExpect(jsonPath("$.message").value("Categoria não encontrada pra esta empresa"));
 	}
 
-	/**
-	 * Roda SEM a transação do teste, igual à aplicação rodando de verdade,
-	 * para pegar problema de @Transactional(readOnly = true) no service.
-	 */
 	@Test
 	@Transactional(propagation = Propagation.NOT_SUPPORTED)
 	public void atualizarPersisteNoBancoForaDaTransacaoDoTeste() throws Exception {
@@ -345,8 +331,6 @@ public class TestCategoriaController extends TestSpringContext {
 			}
 		}
 	}
-
-	/* ---------- Helpers ---------- */
 
 	private Categoria criarCategoria(String nome) {
 		Categoria c = new Categoria();

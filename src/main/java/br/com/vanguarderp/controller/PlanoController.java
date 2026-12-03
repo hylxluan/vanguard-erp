@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.vanguarderp.dto.PlanoDTO;
 import br.com.vanguarderp.service.PlanoService;
 
-/* Somente consulta: ver comentário no PlanoService */
 @RestController
 @RequestMapping("/api/plano")
 public class PlanoController {

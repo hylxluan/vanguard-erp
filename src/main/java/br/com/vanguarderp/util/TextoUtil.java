@@ -5,7 +5,6 @@ public final class TextoUtil {
 	private TextoUtil() {
 	}
 
-	/* Campos de texto opcionais com unique constraint: string vazia vira null para não colidir no banco */
 	public static String textoOuNull(String valor) {
 		if (valor == null || valor.isBlank()) {
 			return null;

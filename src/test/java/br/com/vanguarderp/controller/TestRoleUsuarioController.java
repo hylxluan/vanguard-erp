@@ -11,7 +11,6 @@ import br.com.vanguarderp.model.Pessoa;
 import br.com.vanguarderp.model.Usuario;
 import br.com.vanguarderp.enums.TipoClienteFuncionario;
 
-/* Gestão de perfis (/api/roleUsuario) e exclusão de usuário: tudo exige ROLE_ADMIN */
 public class TestRoleUsuarioController extends BaseControllerTest {
 
 	private static final String URL = "/api/roleUsuario";
@@ -114,8 +113,6 @@ public class TestRoleUsuarioController extends BaseControllerTest {
 		assertFalse(usuarioTemPerfil(idUsuario, "ROLE_ADMIN"));
 	}
 
-	/* ---------- exclusão de usuário (/api/usuario/deletarPorId) ---------- */
-
 	@Test
 	public void cadastrarPelaApiEDeletarUsuario() throws Exception {
 		Pessoa pessoa = criarPessoa("Pessoa Usuario Api " + sufixo());
@@ -127,7 +124,6 @@ public class TestRoleUsuarioController extends BaseControllerTest {
 
 		assertTrue(usuarioTemPerfil(idUsuario, "ROLE_USER"));
 
-		/* antes da correção o role_usuario (FK) impedia a exclusão */
 		deleteUrl("/api/usuario/deletarPorId/" + idUsuario)
 				.andExpect(status().isOk());
 

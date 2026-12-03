@@ -26,8 +26,6 @@ public class TestPedidoController extends BaseControllerTest {
 				"clienteId", usuarioComum().getId(), "frete", 10, "taxas", 5);
 	}
 
-	/* ---------- cadastrar ---------- */
-
 	@Test
 	public void cadastrarAplicaDefaultsECalculaTotal() throws Exception {
 		postJson(URL + "/cadastrar", pedidoValido())
@@ -120,8 +118,6 @@ public class TestPedidoController extends BaseControllerTest {
 				.andExpect(status().isBadRequest());
 	}
 
-	/* ---------- atualizar ---------- */
-
 	@Test
 	public void atualizarRecalculaComOsItensExistentes() throws Exception {
 		Pedido pedido = criarPedido(StatusPedido.PENDENTE);
@@ -180,8 +176,6 @@ public class TestPedidoController extends BaseControllerTest {
 				.andExpect(jsonPath("$.message").value("Já existe outro pedido com este número."));
 	}
 
-	/* ---------- consultas ---------- */
-
 	@Test
 	public void buscarPorNumeroEPorId() throws Exception {
 		Pedido pedido = criarPedido(StatusPedido.PENDENTE);
@@ -221,8 +215,6 @@ public class TestPedidoController extends BaseControllerTest {
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Campo de ordenação inválido: cliente. Use: id, numeroPedido, dataPedido, status ou total."));
 	}
-
-	/* ---------- deletar ---------- */
 
 	@Test
 	public void deletarApagaOsItensJunto() throws Exception {
@@ -272,7 +264,6 @@ public class TestPedidoController extends BaseControllerTest {
 				.andExpect(status().isForbidden());
 	}
 
-	/* Usuário comum (vendedor) consegue lançar pedido: só as exclusões são de administrador */
 	@Test
 	public void usuarioComumCadastraPedidoComoVendedor() throws Exception {
 		autenticarComoUsuarioComum();

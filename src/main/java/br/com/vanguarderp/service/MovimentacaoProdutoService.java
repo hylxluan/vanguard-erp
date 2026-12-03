@@ -23,11 +23,6 @@ import br.com.vanguarderp.repository.PedidoRepository;
 import br.com.vanguarderp.repository.ProdutoRepository;
 import br.com.vanguarderp.util.PaginacaoUtil;
 
-/**
- * Cada movimentação altera o estoque do produto: ENTRADA_* soma, SAIDA_* subtrai e
- * RESERVA_ESTOQUE / LIBERACAO_RESERVA não mexem no saldo. Atualizar e deletar estornam
- * o efeito anterior antes de aplicar o novo, para o estoque nunca ficar dessincronizado.
- */
 @Service
 @Transactional(readOnly = true)
 public class MovimentacaoProdutoService {

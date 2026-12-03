@@ -54,7 +54,6 @@ public class JwtFilter extends OncePerRequestFilter {
 
 		String token = header.substring(7);
 
-		/* Só a validação do token fica no try: erro vindo do controller não pode virar 401 aqui */
 		try {
 			jwtService.isTokenValido(token);
 
@@ -93,7 +92,6 @@ public class JwtFilter extends OncePerRequestFilter {
 		filterChain.doFilter(request, response);
 	}
 
-	/* Exceção lançada em filtro não passa pelo @RestControllerAdvice, então a resposta é escrita aqui mesmo */
 	private void escreverErro(HttpServletRequest request, HttpServletResponse response, HttpStatus status, String mensagem) throws IOException {
 		SecurityContextHolder.clearContext();
 

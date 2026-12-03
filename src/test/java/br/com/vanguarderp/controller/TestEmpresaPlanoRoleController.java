@@ -5,10 +5,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.Test;
 
-/* Endpoints de consulta das tabelas de configuração (empresa logada, planos, perfis) */
 public class TestEmpresaPlanoRoleController extends BaseControllerTest {
-
-	/* ---------- Empresa ---------- */
 
 	@Test
 	public void empresaLogadaRetornaDadosDoTenantDoUsuario() throws Exception {
@@ -57,8 +54,6 @@ public class TestEmpresaPlanoRoleController extends BaseControllerTest {
 		postJson("/api/empresa/atualizar", mapa("logoMarca", "x.png"))
 				.andExpect(status().isForbidden());
 	}
-
-	/* ---------- Plano ---------- */
 
 	@Test
 	public void listarPlanos() throws Exception {

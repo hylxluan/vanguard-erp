@@ -133,7 +133,6 @@ public class PessoaDTO {
 		return cnpj;
 	}
 
-	/* Pessoa física manda cnpj vazio: vira null antes do @CNPJ validar (e não colide no unique do banco) */
 	public void setCnpj(String cnpj) {
 		this.cnpj = (cnpj == null || cnpj.isBlank()) ? null : cnpj;
 	}

@@ -232,7 +232,6 @@ public class ItemPedidoService {
 		dto.setProdutoId(item.getProduto().getId());
 		dto.setProdutoNome(item.getProduto().getNome());
 		dto.setQuantidade(item.getQuantidade());
-		/* O preço do produto pode mudar depois; o unitário do item vem do subtotal gravado */
 		dto.setPrecoUnitario(item.getSubTotal().divide(BigDecimal.valueOf(item.getQuantidade()), 2, RoundingMode.HALF_UP));
 		dto.setDesconto(item.getDesconto());
 		dto.setSubTotal(item.getSubTotal());

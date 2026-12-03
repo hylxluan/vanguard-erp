@@ -11,10 +11,6 @@ import br.com.vanguarderp.exceptions.MsgApiException;
 import br.com.vanguarderp.model.Plano;
 import br.com.vanguarderp.repository.PlanoRepository;
 
-/**
- * Plano é tabela global (sem empresa). A API só consulta: criar ou alterar plano mexeria
- * no preço/limite de todas as empresas, e o ROLE_ADMIN é admin apenas da própria empresa.
- */
 @Service
 @Transactional(readOnly = true)
 public class PlanoService {

@@ -28,8 +28,6 @@ public class TestProdutoController extends BaseControllerTest {
 				"sku", "SKU-" + s, "codigoBarra", "789" + s, "categoriaId", categoria.getId());
 	}
 
-	/* ---------- cadastrar ---------- */
-
 	@Test
 	public void cadastrarRetorna200ComNomeDaCategoria() throws Exception {
 		Categoria categoria = criarCategoria("Cat Produto " + sufixo());
@@ -120,8 +118,6 @@ public class TestProdutoController extends BaseControllerTest {
 				.andExpect(status().isBadRequest());
 	}
 
-	/* ---------- atualizar ---------- */
-
 	@Test
 	public void atualizarRetorna200() throws Exception {
 		Produto produto = criarProduto("Produto Antigo " + sufixo(), 10, 5);
@@ -172,8 +168,6 @@ public class TestProdutoController extends BaseControllerTest {
 				.andExpect(jsonPath("$.message").value("Produto não encontrado para a empresa logada."));
 	}
 
-	/* ---------- consultas ---------- */
-
 	@Test
 	public void paginadoOrdenaPorPrecoDesc() throws Exception {
 		Produto caro = criarProduto("Produto Caro " + sufixo(), 99999999, 1);
@@ -217,8 +211,6 @@ public class TestProdutoController extends BaseControllerTest {
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Produto não encontrado para a empresa logada."));
 	}
-
-	/* ---------- deletar ---------- */
 
 	@Test
 	public void deletarComoAdminRetorna200() throws Exception {
@@ -268,7 +260,6 @@ public class TestProdutoController extends BaseControllerTest {
 				.andExpect(jsonPath("$.message").value("Este produto possui movimentações de estoque e não pode ser deletado."));
 	}
 
-	/* Regra nova no CategoriaService: categoria em uso não pode ser apagada */
 	@Test
 	public void deletarCategoriaComProdutoRetorna400() throws Exception {
 		Produto produto = criarProduto("Produto Da Categoria " + sufixo(), 10, 5);

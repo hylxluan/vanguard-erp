@@ -8,11 +8,6 @@ import org.springframework.data.domain.Sort;
 
 import br.com.vanguarderp.exceptions.MsgApiException;
 
-/**
- * Monta o Pageable dos endpoints /paginado validando os parâmetros da requisição.
- * O campo de ordenação vai concatenado no JPQL do JpaVanguardRepositoryImpl,
- * por isso só são aceitos os campos da whitelist de cada entidade.
- */
 public final class PaginacaoUtil {
 
 	public static final int TAMANHO_MAXIMO_PAGINA = 100;
@@ -20,10 +15,6 @@ public final class PaginacaoUtil {
 	private PaginacaoUtil() {
 	}
 
-	/**
-	 * @param camposOrdenacao  nome aceito na requisição -> caminho do atributo no JPQL
-	 * @param camposPermitidos texto exibido na mensagem de erro (ex.: "id, nome ou preco")
-	 */
 	public static Pageable criarPageable(int page, int size, String sort, String direction,
 										 Map<String, String> camposOrdenacao, String camposPermitidos) {
 		if (page < 0) {

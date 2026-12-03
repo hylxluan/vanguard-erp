@@ -25,8 +25,6 @@ public class TestPessoaController extends BaseControllerTest {
 				"logradouro", "Rua A, 10", "bairro", "Boa Vista", "estado", "PE", "cidade", "Recife", "pais", "Brasil");
 	}
 
-	/* ---------- cadastrar ---------- */
-
 	@Test
 	public void cadastrarPessoaFisicaRetorna200ComDefaults() throws Exception {
 		Map<String, Object> body = pessoaValida();
@@ -125,7 +123,6 @@ public class TestPessoaController extends BaseControllerTest {
 				.andExpect(jsonPath("$.cnpj").value(body.get("cnpj")));
 	}
 
-	/* cnpj/inscrição têm unique constraint: string vazia precisa virar null para não colidir entre pessoas físicas */
 	@Test
 	public void cadastrarDuasPessoasComCnpjVazioNaoColide() throws Exception {
 		Map<String, Object> a = pessoaValida();
@@ -138,8 +135,6 @@ public class TestPessoaController extends BaseControllerTest {
 		postJson(URL + "/cadastrar", a).andExpect(status().isOk()).andExpect(jsonPath("$.cnpj").doesNotExist());
 		postJson(URL + "/cadastrar", b).andExpect(status().isOk());
 	}
-
-	/* ---------- atualizar ---------- */
 
 	@Test
 	public void atualizarRetorna200() throws Exception {
@@ -186,8 +181,6 @@ public class TestPessoaController extends BaseControllerTest {
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Pessoa não encontrada para a empresa logada."));
 	}
-
-	/* ---------- consultas ---------- */
 
 	@Test
 	public void listarContemPessoaCriada() throws Exception {
@@ -258,8 +251,6 @@ public class TestPessoaController extends BaseControllerTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$").value(antes + 1));
 	}
-
-	/* ---------- deletar ---------- */
 
 	@Test
 	public void deletarComoAdminRetorna200() throws Exception {

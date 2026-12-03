@@ -115,7 +115,6 @@ public class TestMovimentacaoProdutoController extends BaseControllerTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.tipoMovimentacaoProduto").value("SAIDA_PERDA"));
 
-		/* 10 + 5 (entrada) - 5 (estorno) - 2 (nova saída) */
 		assertEquals(8.0, estoqueNoBanco(produto.getId()));
 	}
 

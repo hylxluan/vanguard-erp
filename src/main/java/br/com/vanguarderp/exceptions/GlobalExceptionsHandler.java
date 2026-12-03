@@ -63,7 +63,6 @@ public class GlobalExceptionsHandler {
                 .contentType(MediaType.APPLICATION_JSON).body(responseApi);
     }
 
-    /* @PreAuthorize lança a exceção dentro do controller, então ela chega aqui e não no JwtAccessDeniedHandler */
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ResponseApi> accessDeniedExceptions(AccessDeniedException ex, HttpServletRequest request) {
         LOGGER.warn("Acesso negado [{} {}] - {}", request.getMethod(), request.getRequestURI(), ex.getMessage());

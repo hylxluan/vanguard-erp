@@ -30,7 +30,6 @@ public class MensagemService {
 	@Autowired
 	private UsuarioLogadoService usuarioLogadoService;
 
-	/* Atendente e cliente da mensagem vêm sempre do chamado, para não haver mensagem "cruzada" entre chamados */
 	@Transactional
 	public MensagemDTO salvarMensagem(MensagemDTO dto) {
 		Long idEmpresa = usuarioLogadoService.getIdEmpresaLogada();

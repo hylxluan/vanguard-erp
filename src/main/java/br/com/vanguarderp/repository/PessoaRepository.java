@@ -39,7 +39,6 @@ public interface PessoaRepository extends JpaVanguardRepository<Pessoa, Long> {
     void deleteById(@Param("id") Long id, @Param("idEmpresa") Long idEmpresa);
 
 
-	/* CPF, CNPJ, e-mail e inscrição estadual têm unique constraint no banco inteiro, então a checagem também é global */
 	@IgnoreEmpresaId(motivo = "unique constraint global de cpf na tabela pessoa")
 	@Query("select count(p.id) > 0 from Pessoa p where trim(p.cpf) = trim(:cpf) and (:id is null or p.id <> :id)")
 	boolean existePorCpf(@Param("cpf") String cpf, @Param("id") Long idIgnorado);
