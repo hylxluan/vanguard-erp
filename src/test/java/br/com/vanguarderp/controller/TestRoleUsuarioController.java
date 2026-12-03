@@ -16,7 +16,7 @@ public class TestRoleUsuarioController extends BaseControllerTest {
 	private static final String URL = "/api/roleUsuario";
 
 	private Long idRole(String acesso) {
-		return roleRepository.buscaPorAcesso(acesso).get(0).getId();
+		return role(acesso).getId();
 	}
 
 	private boolean usuarioTemPerfil(Long idUsuario, String acesso) {
@@ -153,5 +153,17 @@ public class TestRoleUsuarioController extends BaseControllerTest {
 				.andExpect(status().isForbidden());
 
 		assertTrue(usuarioRepository.existePorId(outro.getId(), EMPRESA_ID));
+	}
+
+	@Test
+	public void adminDaEmpresaNaoConcedePerfilSuperAdmin() throws Exception {
+		Long idUsuario = usuarioComum().getId();
+		autenticarComo(criarUsuario("ROLE_ADMIN").getId());
+
+		postJson(URL + "/adicionar", mapa("usuarioId", idUsuario, "roleId", idRole("ROLE_SUPER_ADMIN")))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.message").value("Somente o administrador do sistema pode gerenciar o perfil ROLE_SUPER_ADMIN."));
+
+		assertFalse(usuarioTemPerfil(idUsuario, "ROLE_SUPER_ADMIN"));
 	}
 }

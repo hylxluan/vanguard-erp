@@ -3,6 +3,7 @@ package br.com.vanguarderp.service;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,7 @@ import jakarta.persistence.PersistenceContext;
 public class RoleUsuarioService {
 
 	private static final String ROLE_ADMIN = "ROLE_ADMIN";
+	private static final String ROLE_SUPER_ADMIN = "ROLE_SUPER_ADMIN";
 
 	@Autowired
 	private RoleUsuarioRepository roleUsuarioRepository;
@@ -46,6 +48,8 @@ public class RoleUsuarioService {
 		Role role = roleRepository.buscarPorId(dto.getRoleId(), null)
 				.orElseThrow(() -> new MsgApiException("Perfil de acesso não encontrado."));
 
+		validarPerfilSuperAdmin(role);
+
 		RoleUsuario roleUsuario = new RoleUsuario();
 		roleUsuario.setUsuario(usuario);
 		roleUsuario.setAcesso(role);
@@ -60,6 +64,8 @@ public class RoleUsuarioService {
 		buscarUsuario(idUsuario, idEmpresa);
 		Role role = roleRepository.buscarPorId(idRole, null)
 				.orElseThrow(() -> new MsgApiException("Perfil de acesso não encontrado."));
+
+		validarPerfilSuperAdmin(role);
 
 		if (!roleUsuarioRepository.existePorUsuarioERole(idUsuario, idRole, idEmpresa)) {
 			throw new MsgApiException("O usuário não possui o perfil " + role.getAcesso() + ".");
@@ -85,6 +91,13 @@ public class RoleUsuarioService {
 	@Transactional
 	public void removerTodosPerfisDoUsuario(Long idUsuario, Long idEmpresa) {
 		roleUsuarioRepository.deleteAllByUsuario(idUsuario, idEmpresa);
+	}
+
+	private void validarPerfilSuperAdmin(Role role) {
+		if (ROLE_SUPER_ADMIN.equalsIgnoreCase(role.getAcesso()) && !usuarioLogadoService.isSuperAdmin()) {
+			throw new MsgApiException("Somente o administrador do sistema pode gerenciar o perfil " + ROLE_SUPER_ADMIN + ".",
+					HttpStatus.FORBIDDEN);
+		}
 	}
 
 	private Usuario buscarUsuario(Long idUsuario, Long idEmpresa) {

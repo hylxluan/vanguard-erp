@@ -35,5 +35,9 @@ public class UsuarioLogadoService {
 	public boolean isAdmin() {
 		return getUsuarioLogado().isAdmin();
 	}
+
+	public boolean isSuperAdmin() {
+		return getUsuarioLogado().isSuperAdmin();
+	}
 	
 }

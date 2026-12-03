@@ -1,6 +1,7 @@
 package br.com.vanguarderp.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -22,6 +23,9 @@ public interface RoleRepository extends JpaVanguardRepository<Role, Long> {
 								+ " where unaccent(upper(trim(r.acesso))) "
 								+ " like unaccent(upper(concat('%', trim(:acesso) ,'%')))")
 	List<Role> buscaPorAcesso(@Param("acesso") String acesso);
+
+	@Query("select r from Role r where upper(trim(r.acesso)) = upper(trim(:acesso))")
+	Optional<Role> buscarPorAcessoExato(@Param("acesso") String acesso);
 	
 	@Query("select count(r.id) > 0 from Role r "
 			+ " where unaccent(upper(trim(r.acesso))) "

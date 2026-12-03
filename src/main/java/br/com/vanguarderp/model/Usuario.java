@@ -194,6 +194,16 @@ public class Usuario implements UserDetails, Serializable {
 		return this.acessos.stream()
 						   .anyMatch(role -> role.getAcesso().equalsIgnoreCase("ROLE_ADMIN"));
 	}
+
+	public boolean isSuperAdmin() {
+
+		if (this.acessos == null || this.acessos.isEmpty()) {
+			return false;
+		}
+
+		return this.acessos.stream()
+						   .anyMatch(role -> role.getAcesso().equalsIgnoreCase("ROLE_SUPER_ADMIN"));
+	}
 	
 	
 	

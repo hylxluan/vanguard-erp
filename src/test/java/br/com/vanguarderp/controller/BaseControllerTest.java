@@ -42,6 +42,7 @@ import br.com.vanguarderp.model.Mensagem;
 import br.com.vanguarderp.model.Pedido;
 import br.com.vanguarderp.model.Pessoa;
 import br.com.vanguarderp.model.Produto;
+import br.com.vanguarderp.model.Role;
 import br.com.vanguarderp.model.RoleUsuario;
 import br.com.vanguarderp.model.Usuario;
 import br.com.vanguarderp.repository.CategoriaRepository;
@@ -321,7 +322,14 @@ public abstract class BaseControllerTest extends TestSpringContext {
 		return itemPedidoRepository.saveAndFlush(item);
 	}
 
-	/* Pessoa + cliente/funcionário + usuário + perfil, como o cadastro real monta */
+	protected Role role(String acesso) {
+		return roleRepository.buscarPorAcessoExato(acesso).orElseGet(() -> {
+			Role role = new Role();
+			role.setAcesso(acesso);
+			return roleRepository.saveAndFlush(role);
+		});
+	}
+
 	protected Usuario criarUsuario(String acesso) {
 		Pessoa pessoa = criarPessoa("Usuario Teste " + sufixo());
 		ClienteFuncionario cf = criarClienteFuncionario(pessoa, TipoClienteFuncionario.FUNCIONARIO);
@@ -339,7 +347,7 @@ public abstract class BaseControllerTest extends TestSpringContext {
 
 		RoleUsuario roleUsuario = new RoleUsuario();
 		roleUsuario.setUsuario(usuario);
-		roleUsuario.setAcesso(roleRepository.buscaPorAcesso(acesso).get(0));
+		roleUsuario.setAcesso(role(acesso));
 		roleUsuarioRepository.saveAndFlush(roleUsuario);
 
 		entityManager.refresh(usuario);

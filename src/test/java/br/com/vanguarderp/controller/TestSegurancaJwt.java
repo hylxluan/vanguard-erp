@@ -93,6 +93,22 @@ public class TestSegurancaJwt extends BaseControllerTest {
 		return mvc.perform(delete(url).header(HttpHeaders.AUTHORIZATION, "Bearer " + token));
 	}
 
+	private ResultActions postComToken(String url, Object body, String token) throws Exception {
+		return mvc.perform(post(url).header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.objetoParaJson(body)));
+	}
+
+	private String tokenSuperAdmin() throws Exception {
+		Usuario superAdmin = criarUsuario("ROLE_ADMIN");
+		RoleUsuario roleUsuario = new RoleUsuario();
+		roleUsuario.setUsuario(superAdmin);
+		roleUsuario.setAcesso(role("ROLE_SUPER_ADMIN"));
+		roleUsuarioRepository.saveAndFlush(roleUsuario);
+		entityManager.clear();
+		return token(superAdmin.getLogin(), SENHA_PADRAO);
+	}
+
 	private String tokenAssinado(byte[] chave, Date emissao, Date expiracao) {
 		return Jwts.builder()
 				.subject(loginAdmin())
@@ -262,7 +278,7 @@ public class TestSegurancaJwt extends BaseControllerTest {
 
 		RoleUsuario admin = new RoleUsuario();
 		admin.setUsuario(usuarioRepository.buscarPorId(idUsuario, EMPRESA_ID).orElseThrow());
-		admin.setAcesso(roleRepository.buscaPorAcesso("ROLE_ADMIN").get(0));
+		admin.setAcesso(role("ROLE_ADMIN"));
 		roleUsuarioRepository.saveAndFlush(admin);
 		entityManager.clear();
 
@@ -326,5 +342,42 @@ public class TestSegurancaJwt extends BaseControllerTest {
 								"codigoBarra", "INV" + sufixo(), "categoriaId", idCategoria2))))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.message").value("Categoria não encontrada para a empresa logada."));
+	}
+
+	@Test
+	public void superAdminAlteraValorDoPlanoComToken() throws Exception {
+		String token = tokenSuperAdmin();
+
+		postComToken("/api/plano/alterarValor", mapa("idPlano", 2, "valorMensal", 89.9), token)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.valorMensal").value(89.9));
+
+		getComToken("/api/plano/buscarPorId/2", token)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.valorMensal").value(89.9));
+	}
+
+	@Test
+	public void adminDaEmpresaNaoAlteraValorDoPlanoComToken() throws Exception {
+		String token = token(loginAdmin(), SENHA_PADRAO);
+
+		postComToken("/api/plano/alterarValor", mapa("idPlano", 2, "valorMensal", 89.9), token)
+				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	public void alterarValorDoPlanoSemTokenRetorna401() throws Exception {
+		mvc.perform(post("/api/plano/alterarValor").contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.objetoParaJson(mapa("idPlano", 2, "valorMensal", 89.9))))
+				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	public void adminDaEmpresaNaoSeDaPerfilSuperAdminComToken() throws Exception {
+		String token = token(loginAdmin(), SENHA_PADRAO);
+
+		postComToken("/api/roleUsuario/adicionar", mapa("usuarioId", admin().getId(), "roleId", role("ROLE_SUPER_ADMIN").getId()), token)
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.message").value("Somente o administrador do sistema pode gerenciar o perfil ROLE_SUPER_ADMIN."));
 	}
 }

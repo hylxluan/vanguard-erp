@@ -80,7 +80,49 @@ public class TestEmpresaPlanoRoleController extends BaseControllerTest {
 				.andExpect(jsonPath("$.message").value("Plano não encontrado."));
 	}
 
-	/* ---------- Role ---------- */
+	@Test
+	public void superAdminAlteraValorDoPlano() throws Exception {
+		autenticarComo(criarUsuario("ROLE_SUPER_ADMIN").getId());
+
+		postJson("/api/plano/alterarValor", mapa("idPlano", 2, "valorMensal", 79.9))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.id").value(2))
+				.andExpect(jsonPath("$.valorMensal").value(79.9));
+	}
+
+	@Test
+	public void adminDaEmpresaNaoAlteraValorDoPlano() throws Exception {
+		autenticarComo(criarUsuario("ROLE_ADMIN").getId());
+
+		postJson("/api/plano/alterarValor", mapa("idPlano", 2, "valorMensal", 79.9))
+				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	public void usuarioComumNaoAlteraValorDoPlano() throws Exception {
+		autenticarComoUsuarioComum();
+
+		postJson("/api/plano/alterarValor", mapa("idPlano", 2, "valorMensal", 79.9))
+				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	public void alterarValorForaDaFaixaRetorna400() throws Exception {
+		autenticarComo(criarUsuario("ROLE_SUPER_ADMIN").getId());
+
+		postJson("/api/plano/alterarValor", mapa("idPlano", 2, "valorMensal", 10))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("O valor mínimo mensal do plano deve ser de R$49,00 reais!"));
+	}
+
+	@Test
+	public void alterarValorDePlanoInexistenteRetorna400() throws Exception {
+		autenticarComo(criarUsuario("ROLE_SUPER_ADMIN").getId());
+
+		postJson("/api/plano/alterarValor", mapa("idPlano", ID_INEXISTENTE, "valorMensal", 79.9))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("Plano não encontrado."));
+	}
 
 	@Test
 	public void listarPerfisDeAcesso() throws Exception {

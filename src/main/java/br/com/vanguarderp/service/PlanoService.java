@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.vanguarderp.dto.AlterarValorPlanoDTO;
 import br.com.vanguarderp.dto.PlanoDTO;
 import br.com.vanguarderp.exceptions.MsgApiException;
 import br.com.vanguarderp.model.Plano;
@@ -29,6 +30,16 @@ public class PlanoService {
 
 	public List<PlanoDTO> buscarPlanosDtoPorNome(String nome) {
 		return planoRepository.buscaPorNome(nome).stream().map(this::converterParaDto).toList();
+	}
+
+	@Transactional
+	public PlanoDTO alterarValorPlano(AlterarValorPlanoDTO dto) {
+		Plano plano = planoRepository.buscarPorId(dto.getIdPlano(), null)
+				.orElseThrow(() -> new MsgApiException("Plano não encontrado."));
+
+		plano.setValorMensal(dto.getValorMensal());
+
+		return converterParaDto(planoRepository.saveAndFlush(plano));
 	}
 
 	public List<Plano> getAllPlanos() {
