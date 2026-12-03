@@ -38,7 +38,7 @@ public class VanguardERPApplication {
 	private PasswordEncoder passwordEncoder;
 	private String pass = "sport clube do recife";
 	
-	void main(String[] args) {
+	public static void main(String[] args) {
 		SpringApplication app = new SpringApplication(VanguardERPApplication.class);
 		app.run(args);
 	}
