@@ -1,7 +1,7 @@
 {
 	"info": {
 		"name": "Vanguard ERP - Endpoints (Pessoa, Produto, Pedido, Chamado e demais)",
-		"description": "Fluxo completo dos controllers: Pessoa, Cliente/Funcionário, Usuário, Perfis (RoleUsuario), Empresa, Plano, Role, Produto, Movimentação de estoque, Pedido, Item de pedido, Chamado e Mensagem.\n\nAntes de rodar: defina loginAdmin e senhaAdmin (usuário ROLE_ADMIN) num environment ou via --env-var; elas não ficam na collection para a senha não ser versionada. A collection cria um usuário ROLE_USER próprio para testar as permissões e apaga tudo no final (pasta Limpeza).\n\nCLI: postman collection run postman/erp-endpoints.postman_collection.json --env-var loginAdmin=... --env-var senhaAdmin=...",
+		"description": "Fluxo completo dos controllers: Pessoa, Cliente/Funcionário, Usuário, Perfis (RoleUsuario), Empresa, Plano, Role, Produto, Movimentação de estoque, Pedido, Item de pedido, Chamado e Mensagem.\n\nAntes de rodar: defina loginAdmin e senhaAdmin (usuário ROLE_ADMIN e ROLE_SUPER_ADMIN, por causa da alteração de valor do plano) num environment ou via --env-var; elas não ficam na collection para a senha não ser versionada. A collection cria um usuário ROLE_USER próprio para testar as permissões e apaga tudo no final (pasta Limpeza).\n\nCLI: postman collection run postman/erp-endpoints.postman_collection.json --env-var loginAdmin=... --env-var senhaAdmin=...",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"variable": [
@@ -108,6 +108,18 @@
 		{
 			"key": "mensagemId",
 			"value": ""
+		},
+		{
+			"key": "planoAlteravelId",
+			"value": ""
+		},
+		{
+			"key": "valorOriginalPlano",
+			"value": ""
+		},
+		{
+			"key": "roleSuperAdminId",
+			"value": ""
 		}
 	],
 	"auth": {
@@ -165,7 +177,7 @@
 						"auth": {
 							"type": "noauth"
 						},
-						"description": "Preencha loginAdmin/senhaAdmin com um usuário ROLE_ADMIN (não versionar a senha)."
+						"description": "Preencha loginAdmin/senhaAdmin com um usuário ROLE_ADMIN e ROLE_SUPER_ADMIN (não versionar a senha)."
 					}
 				}
 			],
@@ -293,7 +305,11 @@
 								"exec": [
 									"pm.test('200', () => pm.response.to.have.status(200));",
 									"pm.test('tem planos', () => pm.expect(pm.response.json()).to.not.be.empty);",
-									"pm.collectionVariables.set('planoId', pm.response.json()[0].id);"
+									"pm.collectionVariables.set('planoId', pm.response.json()[0].id);",
+									"const alteravel = pm.response.json().find(p => p.valorMensal >= 49 && p.valorMensal <= 299);",
+									"pm.test('tem plano com valor entre 49 e 299 para testar a alteração', () => pm.expect(alteravel).to.exist);",
+									"pm.collectionVariables.set('planoAlteravelId', alteravel.id);",
+									"pm.collectionVariables.set('valorOriginalPlano', alteravel.valorMensal);"
 								]
 							}
 						}
@@ -363,6 +379,201 @@
 					}
 				},
 				{
+					"name": "Super admin altera valor do plano",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"pm.test('valor alterado', () => pm.expect(pm.response.json().valorMensal).to.eql(123.45));",
+									"pm.test('mesmo plano', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('planoAlteravelId'))));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/plano/alterarValor",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idPlano\": {{planoAlteravelId}},\n  \"valorMensal\": 123.45\n}"
+						}
+					}
+				},
+				{
+					"name": "Plano reflete o novo valor",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"pm.test('valor persistido', () => pm.expect(pm.response.json().valorMensal).to.eql(123.45));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/plano/buscarPorId/{{planoAlteravelId}}"
+					}
+				},
+				{
+					"name": "Valor abaixo do mínimo -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400', () => pm.response.to.have.status(400));",
+									"pm.test('mensagem: valor mínimo', () => pm.expect(pm.response.json().message).to.eql('O valor mínimo mensal do plano deve ser de R$49,00 reais!'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/plano/alterarValor",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idPlano\": {{planoAlteravelId}},\n  \"valorMensal\": 10\n}"
+						}
+					}
+				},
+				{
+					"name": "Valor acima do máximo -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400', () => pm.response.to.have.status(400));",
+									"pm.test('mensagem: valor máximo', () => pm.expect(pm.response.json().message).to.eql('O valor máximo mensal do plano deve ser de R$299,00 reais!'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/plano/alterarValor",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idPlano\": {{planoAlteravelId}},\n  \"valorMensal\": 300\n}"
+						}
+					}
+				},
+				{
+					"name": "Alterar valor sem plano -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400', () => pm.response.to.have.status(400));",
+									"pm.test('mensagem: O plano deve ser informado!', () => pm.expect(pm.response.json().message).to.eql('O plano deve ser informado!'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/plano/alterarValor",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"valorMensal\": 99\n}"
+						}
+					}
+				},
+				{
+					"name": "Alterar valor de plano inexistente -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400', () => pm.response.to.have.status(400));",
+									"pm.test('mensagem: Plano não encontrado.', () => pm.expect(pm.response.json().message).to.eql('Plano não encontrado.'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/plano/alterarValor",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idPlano\": 999999999,\n  \"valorMensal\": 99\n}"
+						}
+					}
+				},
+				{
+					"name": "Restaura o valor original do plano",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"pm.test('valor original', () => pm.expect(pm.response.json().valorMensal).to.eql(Number(pm.collectionVariables.get('valorOriginalPlano'))));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/plano/alterarValor",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idPlano\": {{planoAlteravelId}},\n  \"valorMensal\": {{valorOriginalPlano}}\n}"
+						}
+					}
+				},
+				{
 					"name": "Listar perfis de acesso",
 					"event": [
 						{
@@ -374,7 +585,9 @@
 									"const roles = pm.response.json();",
 									"pm.test('ROLE_ADMIN e ROLE_USER', () => { pm.expect(roles.map(r => r.acesso)).to.include.members(['ROLE_ADMIN', 'ROLE_USER']); });",
 									"pm.collectionVariables.set('roleAdminId', roles.find(r => r.acesso === 'ROLE_ADMIN').id);",
-									"pm.collectionVariables.set('roleUserId', roles.find(r => r.acesso === 'ROLE_USER').id);"
+									"pm.collectionVariables.set('roleUserId', roles.find(r => r.acesso === 'ROLE_USER').id);",
+									"pm.test('ROLE_SUPER_ADMIN', () => pm.expect(roles.map(r => r.acesso)).to.include('ROLE_SUPER_ADMIN'));",
+									"pm.collectionVariables.set('roleSuperAdminId', roles.find(r => r.acesso === 'ROLE_SUPER_ADMIN').id);"
 								]
 							}
 						}
@@ -1265,6 +1478,45 @@
 					}
 				},
 				{
+					"name": "Usuário comum altera valor do plano -> 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('mensagem: sem acesso', () => pm.expect(pm.response.json().message).to.eql('Usuário autenticado, mas não possui acesso a determinado recurso!'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/plano/alterarValor",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idPlano\": {{planoAlteravelId}},\n  \"valorMensal\": 99\n}"
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUser}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
 					"name": "Admin promove o usuário a ROLE_ADMIN",
 					"event": [
 						{
@@ -1322,6 +1574,84 @@
 							]
 						},
 						"description": "Os perfis são relidos do banco a cada requisição, então não precisa de novo login."
+					}
+				},
+				{
+					"name": "Admin da empresa altera valor do plano -> 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('mensagem: sem acesso', () => pm.expect(pm.response.json().message).to.eql('Usuário autenticado, mas não possui acesso a determinado recurso!'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/plano/alterarValor",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idPlano\": {{planoAlteravelId}},\n  \"valorMensal\": 99\n}"
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUser}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Admin da empresa se dá ROLE_SUPER_ADMIN -> 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('mensagem', () => pm.expect(pm.response.json().message).to.eql('Somente o administrador do sistema pode gerenciar o perfil ROLE_SUPER_ADMIN.'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/roleUsuario/adicionar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"roleId\": {{roleSuperAdminId}}\n}"
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUser}}",
+									"type": "string"
+								}
+							]
+						}
 					}
 				},
 				{
