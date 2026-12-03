@@ -44,6 +44,18 @@
     {
       "key": "qtdListar",
       "value": ""
+    },
+    {
+      "key": "loginAdmin",
+      "value": ""
+    },
+    {
+      "key": "senhaAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
     }
   ],
   "auth": {
@@ -90,6 +102,39 @@
               "raw": "{\n  \"login\": \"{{login}}\",\n  \"senha\": \"{{senha}}\"\n}"
             },
             "url": "{{baseUrl}}/api/usuario/login"
+          }
+        },
+        {
+          "name": "Login admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login admin 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenAdmin', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{loginAdmin}}\",\n  \"senha\": \"{{senhaAdmin}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/usuario/login",
+            "description": "Exclusão de categoria exige ROLE_ADMIN: preencha loginAdmin/senhaAdmin (não versionar a senha)."
           }
         }
       ]
@@ -541,6 +586,26 @@
           }
         },
         {
+          "name": "Deletar como usuário comum (ROLE_USER) -> 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403', () => pm.response.to.have.status(403));",
+                  "pm.test('mensagem de acesso negado', () => pm.expect(pm.response.json().message).to.eql('Usuário autenticado, mas não possui acesso a determinado recurso!'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/categoria/deletarPorId/{{categoriaId}}"
+          }
+        },
+        {
           "name": "Deletar",
           "event": [
             {
@@ -556,7 +621,17 @@
           ],
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/categoria/deletarPorId/{{categoriaId}}"
+            "url": "{{baseUrl}}/api/categoria/deletarPorId/{{categoriaId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         },
         {
@@ -574,7 +649,17 @@
           ],
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/categoria/deletarPorId/{{categoriaId2}}"
+            "url": "{{baseUrl}}/api/categoria/deletarPorId/{{categoriaId2}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         },
         {
@@ -612,7 +697,17 @@
           ],
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/categoria/deletarPorId/{{categoriaId}}"
+            "url": "{{baseUrl}}/api/categoria/deletarPorId/{{categoriaId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         },
         {
@@ -754,7 +849,17 @@
           "name": "Deletar ID inexistente",
           "request": {
             "method": "DELETE",
-            "url": "{{baseUrl}}/api/categoria/deletarPorId/999999999"
+            "url": "{{baseUrl}}/api/categoria/deletarPorId/999999999",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
           }
         },
         {
