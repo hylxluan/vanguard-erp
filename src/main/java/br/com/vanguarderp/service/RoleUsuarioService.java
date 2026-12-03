@@ -4,15 +4,24 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import br.com.vanguarderp.dto.RoleUsuarioDTO;
 import br.com.vanguarderp.exceptions.MsgApiException;
+import br.com.vanguarderp.model.Role;
 import br.com.vanguarderp.model.RoleUsuario;
+import br.com.vanguarderp.model.Usuario;
+import br.com.vanguarderp.repository.RoleRepository;
 import br.com.vanguarderp.repository.RoleUsuarioRepository;
+import br.com.vanguarderp.repository.UsuarioRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
 @Service
+@Transactional(readOnly = true)
 public class RoleUsuarioService {
+
+	private static final String ROLE_ADMIN = "ROLE_ADMIN";
 
 	@Autowired
 	private RoleUsuarioRepository roleUsuarioRepository;
@@ -23,6 +32,77 @@ public class RoleUsuarioService {
 	@Autowired
 	private UsuarioLogadoService usuarioLogadoService;
 
+	@Autowired
+	private UsuarioRepository usuarioRepository;
+
+	@Autowired
+	private RoleRepository roleRepository;
+
+	@Transactional
+	public RoleUsuarioDTO adicionarPerfil(RoleUsuarioDTO dto) {
+		Long idEmpresa = usuarioLogadoService.getIdEmpresaLogada();
+
+		Usuario usuario = buscarUsuario(dto.getUsuarioId(), idEmpresa);
+		Role role = roleRepository.buscarPorId(dto.getRoleId(), null)
+				.orElseThrow(() -> new MsgApiException("Perfil de acesso não encontrado."));
+
+		RoleUsuario roleUsuario = new RoleUsuario();
+		roleUsuario.setUsuario(usuario);
+		roleUsuario.setAcesso(role);
+
+		return converterParaDto(salvar(roleUsuario));
+	}
+
+	@Transactional
+	public void removerPerfil(Long idUsuario, Long idRole) {
+		Long idEmpresa = usuarioLogadoService.getIdEmpresaLogada();
+
+		buscarUsuario(idUsuario, idEmpresa);
+		Role role = roleRepository.buscarPorId(idRole, null)
+				.orElseThrow(() -> new MsgApiException("Perfil de acesso não encontrado."));
+
+		if (!roleUsuarioRepository.existePorUsuarioERole(idUsuario, idRole, idEmpresa)) {
+			throw new MsgApiException("O usuário não possui o perfil " + role.getAcesso() + ".");
+		}
+
+		if (idUsuario.equals(usuarioLogadoService.getIdUsuarioLogado()) && ROLE_ADMIN.equalsIgnoreCase(role.getAcesso())) {
+			throw new MsgApiException("Você não pode remover o seu próprio perfil de administrador.");
+		}
+
+		if (roleUsuarioRepository.countByUsuario(idUsuario, idEmpresa) <= 1) {
+			throw new MsgApiException("O usuário deve ter pelo menos um perfil de acesso.");
+		}
+
+		roleUsuarioRepository.deleteByUsuarioAndRole(idUsuario, idRole, idEmpresa);
+	}
+
+	public List<RoleUsuarioDTO> listarPerfisDoUsuarioDto(Long idUsuario) {
+		Long idEmpresa = usuarioLogadoService.getIdEmpresaLogada();
+		buscarUsuario(idUsuario, idEmpresa);
+		return roleUsuarioRepository.findAllByUsuario(idUsuario, idEmpresa).stream().map(this::converterParaDto).toList();
+	}
+
+	@Transactional
+	public void removerTodosPerfisDoUsuario(Long idUsuario, Long idEmpresa) {
+		roleUsuarioRepository.deleteAllByUsuario(idUsuario, idEmpresa);
+	}
+
+	private Usuario buscarUsuario(Long idUsuario, Long idEmpresa) {
+		return usuarioRepository.buscarPorId(idUsuario, idEmpresa)
+				.orElseThrow(() -> new MsgApiException("Usuário não encontrado para a empresa logada."));
+	}
+
+	private RoleUsuarioDTO converterParaDto(RoleUsuario roleUsuario) {
+		RoleUsuarioDTO dto = new RoleUsuarioDTO();
+		dto.setId(roleUsuario.getId());
+		dto.setUsuarioId(roleUsuario.getUsuario().getId());
+		dto.setLogin(roleUsuario.getUsuario().getLogin());
+		dto.setRoleId(roleUsuario.getAcesso().getId());
+		dto.setAcesso(roleUsuario.getAcesso().getAcesso());
+		return dto;
+	}
+
+	@Transactional
 	public RoleUsuario salvar(RoleUsuario roleUsuario) {
 
 		if (roleUsuario.getAcesso() == null) {
@@ -56,10 +136,12 @@ public class RoleUsuarioService {
 		return roleUsuarioRepository.existePorUsuarioERole(idUsuario, idRole, idEmpresa);
 	}
 
+	@Transactional
 	public void deleteRoleUsuarioById(Long id) {
 		roleUsuarioRepository.deleteById(id);
 	}
 
+	@Transactional
 	public void deleteRoleUsuarioByUsuarioAndRole(Long idUsuario, Long idRole, Long idEmpresa) {
 		roleUsuarioRepository.deleteByUsuarioAndRole(idUsuario, idRole, idEmpresa);
 	}

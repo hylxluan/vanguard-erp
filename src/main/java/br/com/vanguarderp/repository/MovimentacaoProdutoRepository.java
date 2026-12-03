@@ -59,4 +59,14 @@ public interface MovimentacaoProdutoRepository extends JpaVanguardRepository<Mov
     @Query("delete from MovimentacaoProduto m where m.empresa.id = :idEmpresa and m.pedido.id = :idPedido and m.id = :id")
     void deleteByIdAndPedido(@Param("id") Long id, @Param("idPedido") Long idPedido, @Param("idEmpresa") Long idEmpresa);
 
+
+    @Query("select m from MovimentacaoProduto m where m.empresa.id = :idEmpresa and m.produto.id = :idProduto")
+    List<MovimentacaoProduto> findAllByProduto(@Param("idProduto") Long idProduto, @Param("idEmpresa") Long idEmpresa);
+
+    @Query("select count(m.id) > 0 from MovimentacaoProduto m where m.empresa.id = :idEmpresa and m.produto.id = :idProduto")
+    boolean existePorProduto(@Param("idProduto") Long idProduto, @Param("idEmpresa") Long idEmpresa);
+
+    @Query("select count(m.id) > 0 from MovimentacaoProduto m where m.empresa.id = :idEmpresa and m.pedido.id = :idPedido")
+    boolean existePorPedido(@Param("idPedido") Long idPedido, @Param("idEmpresa") Long idEmpresa);
+
 }

@@ -263,7 +263,17 @@ public class UsuarioService {
 
 	@Transactional
 	public void deleteUsuarioByIdAndEmpresa(Long id, Long idEmpresa) {
+		if (!usuarioRepository.existePorId(id, idEmpresa)) {
+			throw new MsgApiException("Usuário não encontrado para a empresa logada, portanto não pode ser deletado.");
+		}
+
+		if (id.equals(usuarioLogadoService.getIdUsuarioLogado())) {
+			throw new MsgApiException("Você não pode deletar o seu próprio usuário.");
+		}
+
 		clienteFuncionarioService.removeUsuarioClienteFuncionario(id, idEmpresa);
+		/* role_usuario tem FK para usuario: sem isso o delete do usuário sempre falha */
+		roleUsuarioService.removerTodosPerfisDoUsuario(id, idEmpresa);
 		usuarioRepository.deleteById(id, idEmpresa);
 	}
 

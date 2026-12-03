@@ -39,5 +39,10 @@ public interface EmpresaRepository extends JpaVanguardRepository<Empresa, Long> 
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
 	@Query("delete from Empresa e where e.id = :id")
 	void deleteById(@Param("id") Long id);
-	
+
+
+	/* A pessoa jurídica da própria empresa não pode ser excluída pelo cadastro de pessoas */
+	@Query("select count(e.id) > 0 from Empresa e where e.pessoa.id = :idPessoa")
+	boolean existeEmpresaComPessoa(@Param("idPessoa") Long idPessoa);
+
 }

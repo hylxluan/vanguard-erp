@@ -9,6 +9,7 @@ import br.com.vanguarderp.service.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -74,6 +75,7 @@ public class UsuarioController {
 		return ResponseEntity.ok(usuarioService.buscarUsuarioDtoPorId(id, usuarioLogadoService.getIdEmpresaLogada()));
 	}
 
+	@PreAuthorize("hasAuthority('ROLE_ADMIN')")
 	@DeleteMapping("/deletarPorId/{id}")
 	public ResponseEntity<String> deletarPorId(@PathVariable(required = true) Long id) {
 		usuarioService.deleteUsuarioByIdAndEmpresa(id, usuarioLogadoService.getIdEmpresaLogada());

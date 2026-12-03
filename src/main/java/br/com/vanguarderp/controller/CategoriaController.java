@@ -6,6 +6,7 @@ import br.com.vanguarderp.service.UsuarioLogadoService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -66,6 +67,7 @@ public class CategoriaController {
         return ResponseEntity.ok(categoriaService.totalCategorias(usuarioLogadoService.getIdEmpresaLogada()));
     }
 
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     @DeleteMapping("/deletarPorId/{id}")
     public ResponseEntity<String> deletarPorId(@PathVariable(required = true) Long id) {
         categoriaService.deleteCategoriaByIdAndEmpresa(id, usuarioLogadoService.getIdEmpresaLogada());

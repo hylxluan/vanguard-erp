@@ -65,4 +65,22 @@ public interface ItemPedidoRepository extends JpaVanguardRepository<ItemPedido, 
     @Query("delete from ItemPedido c where c.empresa.id = :idEmpresa and c.pedido.id = :idPedido and c.id = :id")
     void deleteByIdAndPedido(@Param("id") Long id, @Param("idPedido") Long idPedido, @Param("idEmpresa") Long idEmpresa);
 
+
+    /* Mesmo produto não pode aparecer duas vezes no mesmo pedido: altera-se a quantidade do item existente */
+    @Query("select count(c.id) > 0 from ItemPedido c where c.empresa.id = :idEmpresa and c.pedido.id = :idPedido "
+            + " and c.produto.id = :idProduto and (:id is null or c.id <> :id)")
+    boolean existePorProdutoNoPedido(@Param("idProduto") Long idProduto, @Param("idPedido") Long idPedido,
+                                     @Param("id") Long idIgnorado, @Param("idEmpresa") Long idEmpresa);
+
+    @Query("select count(c.id) > 0 from ItemPedido c where c.empresa.id = :idEmpresa and c.produto.id = :idProduto")
+    boolean existePorProduto(@Param("idProduto") Long idProduto, @Param("idEmpresa") Long idEmpresa);
+
+    @Query("select coalesce(sum(c.total), 0) from ItemPedido c where c.empresa.id = :idEmpresa and c.pedido.id = :idPedido")
+    java.math.BigDecimal somaTotalPorPedido(@Param("idPedido") Long idPedido, @Param("idEmpresa") Long idEmpresa);
+
+    @Transactional
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from ItemPedido c where c.empresa.id = :idEmpresa and c.pedido.id = :idPedido")
+    void deleteAllByPedido(@Param("idPedido") Long idPedido, @Param("idEmpresa") Long idEmpresa);
+
 }

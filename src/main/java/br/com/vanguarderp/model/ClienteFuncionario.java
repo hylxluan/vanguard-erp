@@ -58,7 +58,7 @@ public class ClienteFuncionario implements Serializable {
 	foreignKey = @ForeignKey(value = ConstraintMode.CONSTRAINT, name = "empresa_fk"))
 	private Empresa empresa;
 	
-	@NotNull(message = "Usuário deve ser informado")
+	/* Opcional: o cliente/funcionário é cadastrado antes do usuário de acesso (usuario_id é nullable no banco) */
 	@OneToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "usuario_id", nullable = true,
 	foreignKey = @ForeignKey(value = ConstraintMode.CONSTRAINT, name = "usuario_fk"))

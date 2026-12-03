@@ -2,6 +2,7 @@ package br.com.vanguarderp.repository;
 
 import java.util.List;
 
+import br.com.vanguarderp.annotations.IgnoreEmpresaId;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -35,5 +36,11 @@ public interface PedidoRepository extends JpaVanguardRepository<Pedido, Long> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from Pedido p where p.empresa.id = :idEmpresa and p.id = :id")
     void deleteById(@Param("id") Long id, @Param("idEmpresa") Long idEmpresa);
+
+
+    @IgnoreEmpresaId(motivo = "unique constraint global de numero_pedido na tabela pedido")
+    @Query("select count(p.id) > 0 from Pedido p where upper(trim(p.numeroPedido)) = upper(trim(:numeroPedido)) "
+            + " and (:id is null or p.id <> :id)")
+    boolean existePorNumeroPedidoGlobal(@Param("numeroPedido") String numeroPedido, @Param("id") Long idIgnorado);
 
 }

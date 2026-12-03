@@ -44,4 +44,8 @@ public interface ClienteFuncionarioRepository extends JpaVanguardRepository<Clie
     void removeUsuarioClienteFuncionario(@Param("idUsuario") Long idUsuario, @Param("idEmpresa") Long idEmpresa);
 
 
+    @Query("select count(c.id) > 0 from ClienteFuncionario c where c.empresa.id = :idEmpresa "
+            + " and c.pessoa.id = :idPessoa and (:id is null or c.id <> :id)")
+    boolean existePorPessoa(@Param("idPessoa") Long idPessoa, @Param("id") Long idIgnorado, @Param("idEmpresa") Long idEmpresa);
+
 }

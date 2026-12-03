@@ -33,5 +33,15 @@ public interface RoleUsuarioRepository extends JpaVanguardRepository<RoleUsuario
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
 	@Query("delete from RoleUsuario r where r.usuario.id = :idUsuario and r.usuario.empresa.id = :idEmpresa and r.acesso.id = :idRole")
 	void deleteByUsuarioAndRole(@Param("idUsuario") Long idUsuario, @Param("idRole") Long idRole, @Param("idEmpresa") Long idEmpresa);
-	
+
+
+	@Query("select count(r.id) from RoleUsuario r where r.usuario.id = :idUsuario and r.usuario.empresa.id = :idEmpresa")
+	long countByUsuario(@Param("idUsuario") Long idUsuario, @Param("idEmpresa") Long idEmpresa);
+
+	@Transactional
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query("delete from RoleUsuario r where r.usuario.id in "
+			+ " (select u.id from Usuario u where u.id = :idUsuario and u.empresa.id = :idEmpresa)")
+	void deleteAllByUsuario(@Param("idUsuario") Long idUsuario, @Param("idEmpresa") Long idEmpresa);
+
 }

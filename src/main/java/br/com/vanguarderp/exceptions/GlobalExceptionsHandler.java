@@ -11,6 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.ObjectError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -60,6 +61,20 @@ public class GlobalExceptionsHandler {
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED.value())
                 .contentType(MediaType.APPLICATION_JSON).body(responseApi);
+    }
+
+    /* @PreAuthorize lança a exceção dentro do controller, então ela chega aqui e não no JwtAccessDeniedHandler */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ResponseApi> accessDeniedExceptions(AccessDeniedException ex, HttpServletRequest request) {
+        LOGGER.warn("Acesso negado [{} {}] - {}", request.getMethod(), request.getRequestURI(), ex.getMessage());
+
+        ResponseApi responseApi = new ResponseApi(new Date(),
+                HttpStatus.FORBIDDEN.value(),
+                HttpStatus.FORBIDDEN.getReasonPhrase(),
+                "Usuário autenticado, mas não possui acesso a determinado recurso!",
+                request.getRequestURI());
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).contentType(MediaType.APPLICATION_JSON).body(responseApi);
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)

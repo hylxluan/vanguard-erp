@@ -4,6 +4,7 @@ import br.com.vanguarderp.dto.CategoriaDTO;
 import br.com.vanguarderp.exceptions.MsgApiException;
 import br.com.vanguarderp.model.Categoria;
 import br.com.vanguarderp.repository.CategoriaRepository;
+import br.com.vanguarderp.repository.ProdutoRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +34,9 @@ public class CategoriaService {
 
 	@Autowired
 	private UsuarioLogadoService usuarioLogadoService;
+
+	@Autowired
+	private ProdutoRepository produtoRepository;
 
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -93,6 +97,10 @@ public class CategoriaService {
 
 		if (!categoriaRepository.existePorId(id, idEmpresa)) {
 			throw new MsgApiException("Categoria não encontrada para a empresa logada, portanto não pode ser deletada.");
+		}
+
+		if (produtoRepository.existePorCategoria(id, idEmpresa)) {
+			throw new MsgApiException("Esta categoria possui produtos vinculados e não pode ser deletada.");
 		}
 
 		categoriaRepository.deleteByIdAndEmpresa(id, idEmpresa);
