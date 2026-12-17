@@ -24,6 +24,10 @@ public interface RoleUsuarioRepository extends JpaVanguardRepository<RoleUsuario
 	@Query("select count(r.id) > 0 from RoleUsuario r where r.usuario.id = :idUsuario and r.usuario.empresa.id = :idEmpresa and r.acesso.id = :idRole")
 	boolean existePorUsuarioERole(@Param("idUsuario") Long idUsuario, @Param("idRole") Long idRole, @Param("idEmpresa") Long idEmpresa);
 
+	/* Role é global (vale para todas as empresas), então a checagem de vínculo não filtra por empresa. */
+	@Query("select count(r.id) from RoleUsuario r where r.acesso.id = :idRole")
+	long countByRole(@Param("idRole") Long idRole);
+
 	@Transactional
 	@Modifying(flushAutomatically = true, clearAutomatically = true)
 	@Query("delete from RoleUsuario r where r.id = :id")

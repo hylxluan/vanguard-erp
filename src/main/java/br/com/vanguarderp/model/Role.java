@@ -1,20 +1,12 @@
 package br.com.vanguarderp.model;
 
-import java.io.Serializable;
-import java.util.Objects;
-
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.SequenceGenerator;
-import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
-import jakarta.validation.constraints.NotBlank;
+import java.io.Serializable;
+import java.util.Objects;
 
 @Entity
 @Table(name = "role", uniqueConstraints = {
@@ -58,7 +50,7 @@ public class Role implements Serializable, GrantedAuthority {
 	}
 
 	public void setAcesso(String acesso) {
-		this.acesso = acesso;
+		this.acesso = acesso != null ? acesso.trim().toUpperCase() : "";
 	}
 
 	@Override

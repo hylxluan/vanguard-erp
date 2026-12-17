@@ -118,7 +118,8 @@ public class UsuarioService {
 			throw new MsgApiException("Não foi informado o registro de pessoa/ cliente ou funcioário para o usuário.");
 		}
 		
-		List<Role> roles = roleService.buscarPorAcesso("ROLE_USER");
+		Role roleUsuarioPadrao = roleService.buscarPorAcessoExato("ROLE_USER")
+											.orElseThrow(() -> new MsgApiException("Perfil de acesso padrão ROLE_USER não cadastrado no sistema."));
 
 		Usuario usuario = new Usuario();
 
@@ -129,12 +130,10 @@ public class UsuarioService {
 		usuario.setEmpresa(usuarioLogadoService.getEmpresaLogada());
 		usuario = usuarioRepository.saveAndFlush(usuario);
 
-		for (Role role : roles) {
-			RoleUsuario roleUsuario = new RoleUsuario();
-			roleUsuario.setUsuario(usuario);
-			roleUsuario.setAcesso(role);
-			roleUsuarioService.salvar(roleUsuario);
-		}
+		RoleUsuario roleUsuario = new RoleUsuario();
+		roleUsuario.setUsuario(usuario);
+		roleUsuario.setAcesso(roleUsuarioPadrao);
+		roleUsuarioService.salvar(roleUsuario);
 
 		clienteFuncionario.setUsuario(usuario);
 		clienteFuncionarioService.salvar(clienteFuncionario);
