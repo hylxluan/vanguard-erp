@@ -6,8 +6,12 @@
 	},
 	"variable": [
 		{
+			"key": "host",
+			"value": "http://localhost:8080"
+		},
+		{
 			"key": "baseUrl",
-			"value": "http://localhost:8080/vanguard-erp"
+			"value": "{{host}}/vanguard-erp"
 		},
 		{
 			"key": "senhaUsuarioTeste",
@@ -119,6 +123,18 @@
 		},
 		{
 			"key": "roleSuperAdminId",
+			"value": ""
+		},
+		{
+			"key": "roleNovoId",
+			"value": ""
+		},
+		{
+			"key": "roleNovoAcesso",
+			"value": ""
+		},
+		{
+			"key": "roleNovoAcessoMinusculo",
 			"value": ""
 		}
 	],
@@ -588,6 +604,405 @@
 									"pm.collectionVariables.set('roleUserId', roles.find(r => r.acesso === 'ROLE_USER').id);",
 									"pm.test('ROLE_SUPER_ADMIN', () => pm.expect(roles.map(r => r.acesso)).to.include('ROLE_SUPER_ADMIN'));",
 									"pm.collectionVariables.set('roleSuperAdminId', roles.find(r => r.acesso === 'ROLE_SUPER_ADMIN').id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/role/listar"
+					}
+				}
+			]
+		},
+		{
+			"name": "Roles (cadastro restrito ao ROLE_SUPER_ADMIN)",
+			"item": [
+				{
+					"name": "Super admin cadastra role (normaliza para maiúsculo)",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const acesso = 'ROLE_POSTMAN_' + pm.collectionVariables.get('sufixo').toUpperCase();",
+									"pm.collectionVariables.set('roleNovoAcesso', acesso);",
+									"pm.collectionVariables.set('roleNovoAcessoMinusculo', '  ' + acesso.toLowerCase() + '  ');"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"pm.test('acesso sem espaços e em maiúsculo', () => pm.expect(pm.response.json().acesso).to.eql(pm.collectionVariables.get('roleNovoAcesso')));",
+									"pm.collectionVariables.set('roleNovoId', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/role/salvar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"acesso\": \"{{roleNovoAcessoMinusculo}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Cadastrar role duplicado -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400', () => pm.response.to.have.status(400));",
+									"pm.test('mensagem: Já existe um role com esse acesso.', () => pm.expect(pm.response.json().message).to.eql('Já existe um role com esse acesso.'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/role/salvar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"acesso\": \"{{roleNovoAcesso}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Cadastrar role informando ID -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400', () => pm.response.to.have.status(400));",
+									"pm.test('mensagem: Para cadastrar um acesso não informe o ID. Para alterar, utilize a atualização.', () => pm.expect(pm.response.json().message).to.eql('Para cadastrar um acesso não informe o ID. Para alterar, utilize a atualização.'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/role/salvar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": {{roleNovoId}},\n  \"acesso\": \"ROLE_COM_ID\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Cadastrar role sem acesso -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400', () => pm.response.to.have.status(400));",
+									"pm.test('mensagem: Acesso deve ser informado!', () => pm.expect(pm.response.json().message).to.eql('Acesso deve ser informado!'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/role/salvar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"acesso\": \"\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Cadastrar role sem prefixo ROLE_ -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400', () => pm.response.to.have.status(400));",
+									"pm.test('mensagem: Nomenclatura de acesso não prefixa com \\'ROLE_\\'.', () => pm.expect(pm.response.json().message).to.eql('Nomenclatura de acesso não prefixa com \\'ROLE_\\'.'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/role/salvar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"acesso\": \"FINANCEIRO\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Cadastrar role com acento -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400', () => pm.response.to.have.status(400));",
+									"pm.test('mensagem: O acesso deve conter apenas letras sem acento, números e \\'_\\' (ex.: ROLE_FINANCEIRO).', () => pm.expect(pm.response.json().message).to.eql('O acesso deve conter apenas letras sem acento, números e \\'_\\' (ex.: ROLE_FINANCEIRO).'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/role/salvar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"acesso\": \"ROLE_FINANÇAS\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Super admin renomeia o role",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"const esperado = pm.collectionVariables.get('roleNovoAcesso') + '_EDITADO';",
+									"pm.test('acesso renomeado', () => pm.expect(pm.response.json().acesso).to.eql(esperado));",
+									"pm.test('mesmo id', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('roleNovoId'))));",
+									"pm.collectionVariables.set('roleNovoAcesso', esperado);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/role/atualizar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": {{roleNovoId}},\n  \"acesso\": \"{{roleNovoAcesso}}_EDITADO\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Renomear para acesso de outro role -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400', () => pm.response.to.have.status(400));",
+									"pm.test('mensagem: Já existe um role com esse acesso.', () => pm.expect(pm.response.json().message).to.eql('Já existe um role com esse acesso.'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/role/atualizar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": {{roleNovoId}},\n  \"acesso\": \"ROLE_ADMIN\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Renomear ROLE_USER (padrão) -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400', () => pm.response.to.have.status(400));",
+									"pm.test('mensagem: O acesso ROLE_USER é padrão do sistema e não pode ser renomeado.', () => pm.expect(pm.response.json().message).to.eql('O acesso ROLE_USER é padrão do sistema e não pode ser renomeado.'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/role/atualizar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": {{roleUserId}},\n  \"acesso\": \"ROLE_CLIENTE\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Renomear sem ID -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400', () => pm.response.to.have.status(400));",
+									"pm.test('mensagem: Informe o ID do acesso que deseja atualizar.', () => pm.expect(pm.response.json().message).to.eql('Informe o ID do acesso que deseja atualizar.'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/role/atualizar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"acesso\": \"ROLE_SEM_ID\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Renomear role inexistente -> 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('404', () => pm.response.to.have.status(404));",
+									"pm.test('mensagem: Acesso não encontrado.', () => pm.expect(pm.response.json().message).to.eql('Acesso não encontrado.'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/role/atualizar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": 999999999,\n  \"acesso\": \"ROLE_INEXISTENTE\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Excluir ROLE_ADMIN (padrão) -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400', () => pm.response.to.have.status(400));",
+									"pm.test('mensagem: O acesso ROLE_ADMIN é padrão do sistema e não pode ser excluído.', () => pm.expect(pm.response.json().message).to.eql('O acesso ROLE_ADMIN é padrão do sistema e não pode ser excluído.'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/role/deletarPorId/{{roleAdminId}}"
+					}
+				},
+				{
+					"name": "Excluir role inexistente -> 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('404', () => pm.response.to.have.status(404));",
+									"pm.test('mensagem: Acesso não encontrado.', () => pm.expect(pm.response.json().message).to.eql('Acesso não encontrado.'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/role/deletarPorId/999999999"
+					}
+				},
+				{
+					"name": "Role novo aparece na listagem",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"pm.test('contém o role novo', () => pm.expect(pm.response.json().map(r => r.acesso)).to.include(pm.collectionVariables.get('roleNovoAcesso')));"
 								]
 							}
 						}
@@ -1517,6 +1932,75 @@
 					}
 				},
 				{
+					"name": "Usuário comum cadastra role -> 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('mensagem: Usuário autenticado, mas não possui acesso a determinado recurso!', () => pm.expect(pm.response.json().message).to.eql('Usuário autenticado, mas não possui acesso a determinado recurso!'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/role/salvar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"acesso\": \"ROLE_INVASAO_COMUM\"\n}"
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUser}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Usuário comum exclui role -> 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('mensagem: Usuário autenticado, mas não possui acesso a determinado recurso!', () => pm.expect(pm.response.json().message).to.eql('Usuário autenticado, mas não possui acesso a determinado recurso!'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/role/deletarPorId/{{roleNovoId}}",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUser}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
 					"name": "Admin promove o usuário a ROLE_ADMIN",
 					"event": [
 						{
@@ -1655,6 +2139,114 @@
 					}
 				},
 				{
+					"name": "Admin da empresa cadastra role -> 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('mensagem: Usuário autenticado, mas não possui acesso a determinado recurso!', () => pm.expect(pm.response.json().message).to.eql('Usuário autenticado, mas não possui acesso a determinado recurso!'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/role/salvar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"acesso\": \"ROLE_INVASAO_ADMIN\"\n}"
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUser}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Admin da empresa renomeia role -> 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('mensagem: Usuário autenticado, mas não possui acesso a determinado recurso!', () => pm.expect(pm.response.json().message).to.eql('Usuário autenticado, mas não possui acesso a determinado recurso!'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/role/atualizar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": {{roleNovoId}},\n  \"acesso\": \"ROLE_INVASAO_ADMIN\"\n}"
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUser}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Admin da empresa exclui role -> 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('403', () => pm.response.to.have.status(403));",
+									"pm.test('mensagem: Usuário autenticado, mas não possui acesso a determinado recurso!', () => pm.expect(pm.response.json().message).to.eql('Usuário autenticado, mas não possui acesso a determinado recurso!'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/role/deletarPorId/{{roleNovoId}}",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenUser}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
 					"name": "Perfil repetido -> 400",
 					"event": [
 						{
@@ -1748,6 +2340,134 @@
 							"mode": "raw",
 							"raw": "{\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"roleId\": 999999999\n}"
 						}
+					}
+				},
+				{
+					"name": "Vincula o role novo ao usuário",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"pm.test('perfil', () => pm.expect(pm.response.json().acesso).to.eql(pm.collectionVariables.get('roleNovoAcesso')));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/roleUsuario/adicionar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"roleId\": {{roleNovoId}}\n}"
+						}
+					}
+				},
+				{
+					"name": "Excluir role vinculado a usuário -> 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('400', () => pm.response.to.have.status(400));",
+									"const esperado = 'O acesso ' + pm.collectionVariables.get('roleNovoAcesso') + ' está vinculado a 1 usuário e não pode ser excluído. Remova o perfil dos usuários antes de excluir.';",
+									"pm.test('mensagem: role vinculado', () => pm.expect(pm.response.json().message).to.eql(esperado));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/role/deletarPorId/{{roleNovoId}}"
+					}
+				},
+				{
+					"name": "Desvincula o role novo do usuário",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/roleUsuario/remover?usuarioId={{usuarioId}}&roleId={{roleNovoId}}"
+					}
+				},
+				{
+					"name": "Super admin exclui o role novo",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/role/deletarPorId/{{roleNovoId}}"
+					}
+				},
+				{
+					"name": "Role excluído some da listagem",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"pm.test('não contém o role excluído', () => pm.expect(pm.response.json().map(r => r.acesso)).to.not.include(pm.collectionVariables.get('roleNovoAcesso')));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/role/listar"
+					}
+				},
+				{
+					"name": "Excluir o role de novo -> 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('404', () => pm.response.to.have.status(404));",
+									"pm.test('mensagem: Acesso não encontrado.', () => pm.expect(pm.response.json().message).to.eql('Acesso não encontrado.'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/role/deletarPorId/{{roleNovoId}}"
 					}
 				}
 			]
@@ -3135,6 +3855,38 @@
 						"method": "GET",
 						"header": [],
 						"url": "{{baseUrl}}/api/produto/listar",
+						"auth": {
+							"type": "noauth"
+						}
+					}
+				},
+				{
+					"name": "Cadastrar role sem token -> 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('401', () => pm.response.to.have.status(401));",
+									"pm.test('mensagem: Usuário não autenticado ou token inválido!', () => pm.expect(pm.response.json().message).to.eql('Usuário não autenticado ou token inválido!'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/role/salvar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"acesso\": \"ROLE_SEM_TOKEN\"\n}"
+						},
 						"auth": {
 							"type": "noauth"
 						}

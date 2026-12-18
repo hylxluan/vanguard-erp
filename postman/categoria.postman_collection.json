@@ -6,8 +6,12 @@
   },
   "variable": [
     {
+      "key": "host",
+      "value": "http://localhost:8080"
+    },
+    {
       "key": "baseUrl",
-      "value": "http://localhost:8080/vanguard-erp"
+      "value": "{{host}}/vanguard-erp"
     },
     {
       "key": "login",

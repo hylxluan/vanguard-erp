@@ -5,7 +5,8 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080/vanguard-erp" },
+    { "key": "host", "value": "http://localhost:8080" },
+    { "key": "baseUrl", "value": "{{host}}/vanguard-erp" },
     { "key": "login", "value": "maria.silva@ajsolucoes.com.br" },
     { "key": "senha", "value": "sport clube do recife" },
     { "key": "token", "value": "" }
