@@ -1,7 +1,7 @@
 {
 	"info": {
-		"name": "Vanguard ERP - Endpoints (Pessoa, Produto, Pedido, Chamado e demais)",
-		"description": "Fluxo completo dos controllers: Pessoa, Cliente/Funcionário, Usuário, Perfis (RoleUsuario), Empresa, Plano, Role, Produto, Movimentação de estoque, Pedido, Item de pedido, Chamado e Mensagem.\n\nAntes de rodar: defina loginAdmin e senhaAdmin (usuário ROLE_ADMIN e ROLE_SUPER_ADMIN, por causa da alteração de valor do plano) num environment ou via --env-var; elas não ficam na collection para a senha não ser versionada. A collection cria um usuário ROLE_USER próprio para testar as permissões e apaga tudo no final (pasta Limpeza).\n\nCLI: postman collection run postman/erp-endpoints.postman_collection.json --env-var loginAdmin=... --env-var senhaAdmin=...",
+		"name": "Vanguard ERP - Endpoints",
+		"description": "Endpoints da API organizados por controller. As regras de negócio são validadas nos testes unitários e de integração do projeto; aqui ficam só as requisições.\n\nUse o environment \"VanguardERP - Local\": preencha loginAdmin e senhaAdmin e rode o Usuário > Login, que guarda o token em {{token}} para as demais requisições. Para trocar de servidor, mude o host no environment.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"variable": [
@@ -14,127 +14,7 @@
 			"value": "{{host}}/vanguard-erp"
 		},
 		{
-			"key": "senhaUsuarioTeste",
-			"value": "senha-postman-123"
-		},
-		{
 			"key": "token",
-			"value": ""
-		},
-		{
-			"key": "tokenUser",
-			"value": ""
-		},
-		{
-			"key": "tokenUserNovo",
-			"value": ""
-		},
-		{
-			"key": "tokenInvalido",
-			"value": ""
-		},
-		{
-			"key": "sufixo",
-			"value": ""
-		},
-		{
-			"key": "empresaId",
-			"value": ""
-		},
-		{
-			"key": "logoOriginal",
-			"value": ""
-		},
-		{
-			"key": "planoId",
-			"value": ""
-		},
-		{
-			"key": "roleAdminId",
-			"value": ""
-		},
-		{
-			"key": "roleUserId",
-			"value": ""
-		},
-		{
-			"key": "cpf",
-			"value": ""
-		},
-		{
-			"key": "nomePessoa",
-			"value": ""
-		},
-		{
-			"key": "emailPessoa",
-			"value": ""
-		},
-		{
-			"key": "pessoaId",
-			"value": ""
-		},
-		{
-			"key": "cfId",
-			"value": ""
-		},
-		{
-			"key": "usuarioId",
-			"value": ""
-		},
-		{
-			"key": "loginUsuario",
-			"value": ""
-		},
-		{
-			"key": "categoriaId",
-			"value": ""
-		},
-		{
-			"key": "produtoId",
-			"value": ""
-		},
-		{
-			"key": "movimentacaoId",
-			"value": ""
-		},
-		{
-			"key": "pedidoId",
-			"value": ""
-		},
-		{
-			"key": "itemId",
-			"value": ""
-		},
-		{
-			"key": "chamadoId",
-			"value": ""
-		},
-		{
-			"key": "mensagemId",
-			"value": ""
-		},
-		{
-			"key": "planoAlteravelId",
-			"value": ""
-		},
-		{
-			"key": "valorOriginalPlano",
-			"value": ""
-		},
-		{
-			"key": "roleSuperAdminId",
-			"value": ""
-		},
-		{
-			"key": "roleNovoId",
-			"value": ""
-		},
-		{
-			"key": "roleNovoAcesso",
-			"value": ""
-		},
-		{
-			"key": "roleNovoAcessoMinusculo",
 			"value": ""
 		}
 	],
@@ -150,33 +30,10 @@
 	},
 	"item": [
 		{
-			"name": "Auth",
+			"name": "Usuário",
 			"item": [
 				{
-					"name": "Login admin",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"const sufixo = Date.now().toString(36);",
-									"pm.collectionVariables.set('sufixo', sufixo);"
-								]
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('retorna token JWT', () => pm.expect(pm.response.json().token.split('.')).to.have.length(3));",
-									"pm.collectionVariables.set('token', pm.response.json().token);"
-								]
-							}
-						}
-					],
+					"name": "Login",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -193,1389 +50,22 @@
 						"auth": {
 							"type": "noauth"
 						},
-						"description": "Preencha loginAdmin/senhaAdmin com um usuário ROLE_ADMIN e ROLE_SUPER_ADMIN (não versionar a senha)."
-					}
-				}
-			],
-			"description": "Login do administrador. O token fica em {{token}}, usado por padrão em toda a collection."
-		},
-		{
-			"name": "Configuração (empresa, plano, perfis)",
-			"item": [
-				{
-					"name": "Empresa logada",
+						"description": "Guarda o token retornado em {{token}}."
+					},
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('empresa do token', () => pm.expect(pm.response.json().id).to.be.a('number'));",
-									"pm.collectionVariables.set('logoOriginal', pm.response.json().logoMarca);",
-									"pm.collectionVariables.set('empresaId', pm.response.json().id);"
+									"pm.collectionVariables.set('token', pm.response.json().token);"
 								]
 							}
 						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/empresa/logada"
-					}
+					]
 				},
 				{
-					"name": "Atualizar logo da empresa",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('logo mantida', () => pm.expect(pm.response.json().logoMarca).to.eql(pm.collectionVariables.get('logoOriginal')));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/empresa/atualizar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"logoMarca\": \"{{logoOriginal}}\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Atualizar outra empresa -> 403",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));",
-									"pm.test('mensagem: Só é permitido alterar os dados da própria empresa.', () => pm.expect(pm.response.json().message).to.eql('Só é permitido alterar os dados da própria empresa.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/empresa/atualizar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"id\": 999999999,\n  \"logoMarca\": \"x.png\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Atualizar logo vazia -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: A logo marca deve ser informada!', () => pm.expect(pm.response.json().message).to.eql('A logo marca deve ser informada!'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/empresa/atualizar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"logoMarca\": \"\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Listar planos",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('tem planos', () => pm.expect(pm.response.json()).to.not.be.empty);",
-									"pm.collectionVariables.set('planoId', pm.response.json()[0].id);",
-									"const alteravel = pm.response.json().find(p => p.valorMensal >= 49 && p.valorMensal <= 299);",
-									"pm.test('tem plano com valor entre 49 e 299 para testar a alteração', () => pm.expect(alteravel).to.exist);",
-									"pm.collectionVariables.set('planoAlteravelId', alteravel.id);",
-									"pm.collectionVariables.set('valorOriginalPlano', alteravel.valorMensal);"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/plano/listar"
-					}
-				},
-				{
-					"name": "Plano por id",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/plano/buscarPorId/{{planoId}}"
-					}
-				},
-				{
-					"name": "Plano por nome",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/plano/buscarPorNome?nome=plano"
-					}
-				},
-				{
-					"name": "Plano inexistente -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Plano não encontrado.', () => pm.expect(pm.response.json().message).to.eql('Plano não encontrado.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/plano/buscarPorId/999999999"
-					}
-				},
-				{
-					"name": "Super admin altera valor do plano",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('valor alterado', () => pm.expect(pm.response.json().valorMensal).to.eql(123.45));",
-									"pm.test('mesmo plano', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('planoAlteravelId'))));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/plano/alterarValor",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"idPlano\": {{planoAlteravelId}},\n  \"valorMensal\": 123.45\n}"
-						}
-					}
-				},
-				{
-					"name": "Plano reflete o novo valor",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('valor persistido', () => pm.expect(pm.response.json().valorMensal).to.eql(123.45));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/plano/buscarPorId/{{planoAlteravelId}}"
-					}
-				},
-				{
-					"name": "Valor abaixo do mínimo -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: valor mínimo', () => pm.expect(pm.response.json().message).to.eql('O valor mínimo mensal do plano deve ser de R$49,00 reais!'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/plano/alterarValor",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"idPlano\": {{planoAlteravelId}},\n  \"valorMensal\": 10\n}"
-						}
-					}
-				},
-				{
-					"name": "Valor acima do máximo -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: valor máximo', () => pm.expect(pm.response.json().message).to.eql('O valor máximo mensal do plano deve ser de R$299,00 reais!'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/plano/alterarValor",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"idPlano\": {{planoAlteravelId}},\n  \"valorMensal\": 300\n}"
-						}
-					}
-				},
-				{
-					"name": "Alterar valor sem plano -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: O plano deve ser informado!', () => pm.expect(pm.response.json().message).to.eql('O plano deve ser informado!'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/plano/alterarValor",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"valorMensal\": 99\n}"
-						}
-					}
-				},
-				{
-					"name": "Alterar valor de plano inexistente -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Plano não encontrado.', () => pm.expect(pm.response.json().message).to.eql('Plano não encontrado.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/plano/alterarValor",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"idPlano\": 999999999,\n  \"valorMensal\": 99\n}"
-						}
-					}
-				},
-				{
-					"name": "Restaura o valor original do plano",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('valor original', () => pm.expect(pm.response.json().valorMensal).to.eql(Number(pm.collectionVariables.get('valorOriginalPlano'))));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/plano/alterarValor",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"idPlano\": {{planoAlteravelId}},\n  \"valorMensal\": {{valorOriginalPlano}}\n}"
-						}
-					}
-				},
-				{
-					"name": "Listar perfis de acesso",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"const roles = pm.response.json();",
-									"pm.test('ROLE_ADMIN e ROLE_USER', () => { pm.expect(roles.map(r => r.acesso)).to.include.members(['ROLE_ADMIN', 'ROLE_USER']); });",
-									"pm.collectionVariables.set('roleAdminId', roles.find(r => r.acesso === 'ROLE_ADMIN').id);",
-									"pm.collectionVariables.set('roleUserId', roles.find(r => r.acesso === 'ROLE_USER').id);",
-									"pm.test('ROLE_SUPER_ADMIN', () => pm.expect(roles.map(r => r.acesso)).to.include('ROLE_SUPER_ADMIN'));",
-									"pm.collectionVariables.set('roleSuperAdminId', roles.find(r => r.acesso === 'ROLE_SUPER_ADMIN').id);"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/role/listar"
-					}
-				}
-			]
-		},
-		{
-			"name": "Roles (cadastro restrito ao ROLE_SUPER_ADMIN)",
-			"item": [
-				{
-					"name": "Super admin cadastra role (normaliza para maiúsculo)",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"const acesso = 'ROLE_POSTMAN_' + pm.collectionVariables.get('sufixo').toUpperCase();",
-									"pm.collectionVariables.set('roleNovoAcesso', acesso);",
-									"pm.collectionVariables.set('roleNovoAcessoMinusculo', '  ' + acesso.toLowerCase() + '  ');"
-								]
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('acesso sem espaços e em maiúsculo', () => pm.expect(pm.response.json().acesso).to.eql(pm.collectionVariables.get('roleNovoAcesso')));",
-									"pm.collectionVariables.set('roleNovoId', pm.response.json().id);"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/role/salvar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"acesso\": \"{{roleNovoAcessoMinusculo}}\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Cadastrar role duplicado -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Já existe um role com esse acesso.', () => pm.expect(pm.response.json().message).to.eql('Já existe um role com esse acesso.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/role/salvar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"acesso\": \"{{roleNovoAcesso}}\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Cadastrar role informando ID -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Para cadastrar um acesso não informe o ID. Para alterar, utilize a atualização.', () => pm.expect(pm.response.json().message).to.eql('Para cadastrar um acesso não informe o ID. Para alterar, utilize a atualização.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/role/salvar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"id\": {{roleNovoId}},\n  \"acesso\": \"ROLE_COM_ID\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Cadastrar role sem acesso -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Acesso deve ser informado!', () => pm.expect(pm.response.json().message).to.eql('Acesso deve ser informado!'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/role/salvar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"acesso\": \"\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Cadastrar role sem prefixo ROLE_ -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Nomenclatura de acesso não prefixa com \\'ROLE_\\'.', () => pm.expect(pm.response.json().message).to.eql('Nomenclatura de acesso não prefixa com \\'ROLE_\\'.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/role/salvar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"acesso\": \"FINANCEIRO\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Cadastrar role com acento -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: O acesso deve conter apenas letras sem acento, números e \\'_\\' (ex.: ROLE_FINANCEIRO).', () => pm.expect(pm.response.json().message).to.eql('O acesso deve conter apenas letras sem acento, números e \\'_\\' (ex.: ROLE_FINANCEIRO).'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/role/salvar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"acesso\": \"ROLE_FINANÇAS\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Super admin renomeia o role",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"const esperado = pm.collectionVariables.get('roleNovoAcesso') + '_EDITADO';",
-									"pm.test('acesso renomeado', () => pm.expect(pm.response.json().acesso).to.eql(esperado));",
-									"pm.test('mesmo id', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('roleNovoId'))));",
-									"pm.collectionVariables.set('roleNovoAcesso', esperado);"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/role/atualizar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"id\": {{roleNovoId}},\n  \"acesso\": \"{{roleNovoAcesso}}_EDITADO\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Renomear para acesso de outro role -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Já existe um role com esse acesso.', () => pm.expect(pm.response.json().message).to.eql('Já existe um role com esse acesso.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/role/atualizar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"id\": {{roleNovoId}},\n  \"acesso\": \"ROLE_ADMIN\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Renomear ROLE_USER (padrão) -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: O acesso ROLE_USER é padrão do sistema e não pode ser renomeado.', () => pm.expect(pm.response.json().message).to.eql('O acesso ROLE_USER é padrão do sistema e não pode ser renomeado.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/role/atualizar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"id\": {{roleUserId}},\n  \"acesso\": \"ROLE_CLIENTE\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Renomear sem ID -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Informe o ID do acesso que deseja atualizar.', () => pm.expect(pm.response.json().message).to.eql('Informe o ID do acesso que deseja atualizar.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/role/atualizar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"acesso\": \"ROLE_SEM_ID\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Renomear role inexistente -> 404",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('404', () => pm.response.to.have.status(404));",
-									"pm.test('mensagem: Acesso não encontrado.', () => pm.expect(pm.response.json().message).to.eql('Acesso não encontrado.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/role/atualizar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"id\": 999999999,\n  \"acesso\": \"ROLE_INEXISTENTE\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Excluir ROLE_ADMIN (padrão) -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: O acesso ROLE_ADMIN é padrão do sistema e não pode ser excluído.', () => pm.expect(pm.response.json().message).to.eql('O acesso ROLE_ADMIN é padrão do sistema e não pode ser excluído.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/role/deletarPorId/{{roleAdminId}}"
-					}
-				},
-				{
-					"name": "Excluir role inexistente -> 404",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('404', () => pm.response.to.have.status(404));",
-									"pm.test('mensagem: Acesso não encontrado.', () => pm.expect(pm.response.json().message).to.eql('Acesso não encontrado.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/role/deletarPorId/999999999"
-					}
-				},
-				{
-					"name": "Role novo aparece na listagem",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('contém o role novo', () => pm.expect(pm.response.json().map(r => r.acesso)).to.include(pm.collectionVariables.get('roleNovoAcesso')));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/role/listar"
-					}
-				}
-			]
-		},
-		{
-			"name": "Pessoa",
-			"item": [
-				{
-					"name": "Cadastrar pessoa física",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"function cpf() {",
-									"  const d = Array.from({ length: 9 }, () => Math.floor(Math.random() * 10));",
-									"  for (const k of [9, 10]) {",
-									"    let s = 0; for (let i = 0; i < k; i++) s += d[i] * (k + 1 - i);",
-									"    const r = s % 11; d.push(r < 2 ? 0 : 11 - r);",
-									"  }",
-									"  return d.join('');",
-									"}",
-									"const s = pm.collectionVariables.get('sufixo');",
-									"pm.collectionVariables.set('cpf', cpf());",
-									"pm.collectionVariables.set('nomePessoa', 'Postman Pessoa ' + s);",
-									"pm.collectionVariables.set('emailPessoa', 'postman.' + s + '@vanguard.test');"
-								]
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"const b = pm.response.json();",
-									"pm.test('defaults', () => { pm.expect(b.ativo).to.eql(true); pm.expect(b.cnpj).to.eql(null); pm.expect(b.dataCadastro).to.be.a('string'); });",
-									"pm.collectionVariables.set('pessoaId', pm.response.json().id);"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/pessoa/cadastrar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"nome\": \"{{nomePessoa}}\",\n  \"telefone\": \"(81) 91234-5678\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"{{emailPessoa}}\",\n  \"tipoPessoa\": \"PF\",\n  \"cnpj\": \"\",\n  \"cep\": \"50000-000\",\n  \"logradouro\": \"Rua Postman, 10\",\n  \"bairro\": \"Boa Vista\",\n  \"estado\": \"PE\",\n  \"cidade\": \"Recife\",\n  \"pais\": \"Brasil\"\n}"
-						}
-					}
-				},
-				{
-					"name": "CPF duplicado -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Já existe uma pessoa cadastrada com este CPF.', () => pm.expect(pm.response.json().message).to.eql('Já existe uma pessoa cadastrada com este CPF.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/pessoa/cadastrar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"nome\": \"{{nomePessoa}}\",\n  \"telefone\": \"(81) 91234-5678\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"outro.{{sufixo}}@vanguard.test\",\n  \"tipoPessoa\": \"PF\",\n  \"cnpj\": \"\",\n  \"cep\": \"50000-000\",\n  \"logradouro\": \"Rua Postman, 10\",\n  \"bairro\": \"Boa Vista\",\n  \"estado\": \"PE\",\n  \"cidade\": \"Recife\",\n  \"pais\": \"Brasil\"\n}"
-						}
-					}
-				},
-				{
-					"name": "CPF inválido -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Informe o CPF corretamente!', () => pm.expect(pm.response.json().message).to.eql('Informe o CPF corretamente!'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/pessoa/cadastrar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"nome\": \"{{nomePessoa}}\",\n  \"telefone\": \"(81) 91234-5678\",\n  \"cpf\": \"111.222.333-44\",\n  \"email\": \"{{emailPessoa}}\",\n  \"tipoPessoa\": \"PF\",\n  \"cnpj\": \"\",\n  \"cep\": \"50000-000\",\n  \"logradouro\": \"Rua Postman, 10\",\n  \"bairro\": \"Boa Vista\",\n  \"estado\": \"PE\",\n  \"cidade\": \"Recife\",\n  \"pais\": \"Brasil\"\n}"
-						}
-					}
-				},
-				{
-					"name": "E-mail inválido -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Informe o Email corretamente!', () => pm.expect(pm.response.json().message).to.eql('Informe o Email corretamente!'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/pessoa/cadastrar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"nome\": \"{{nomePessoa}}\",\n  \"telefone\": \"(81) 91234-5678\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"nao-e-email\",\n  \"tipoPessoa\": \"PF\",\n  \"cnpj\": \"\",\n  \"cep\": \"50000-000\",\n  \"logradouro\": \"Rua Postman, 10\",\n  \"bairro\": \"Boa Vista\",\n  \"estado\": \"PE\",\n  \"cidade\": \"Recife\",\n  \"pais\": \"Brasil\"\n}"
-						}
-					}
-				},
-				{
-					"name": "PJ sem CNPJ -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: CNPJ deve ser informado para pessoa jurídica.', () => pm.expect(pm.response.json().message).to.eql('CNPJ deve ser informado para pessoa jurídica.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/pessoa/cadastrar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"nome\": \"{{nomePessoa}}\",\n  \"telefone\": \"(81) 91234-5678\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"{{emailPessoa}}\",\n  \"tipoPessoa\": \"PJ\",\n  \"cnpj\": \"\",\n  \"cep\": \"50000-000\",\n  \"logradouro\": \"Rua Postman, 10\",\n  \"bairro\": \"Boa Vista\",\n  \"estado\": \"PE\",\n  \"cidade\": \"Recife\",\n  \"pais\": \"Brasil\",\n  \"razaoSocial\": \"Teste LTDA\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Tipo de pessoa inexistente -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: O JSON da requisição está malformado ou possui valores com t', () => pm.expect(pm.response.json().message).to.eql('O JSON da requisição está malformado ou possui valores com tipo inválido.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/pessoa/cadastrar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"nome\": \"{{nomePessoa}}\",\n  \"telefone\": \"(81) 91234-5678\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"{{emailPessoa}}\",\n  \"tipoPessoa\": \"XX\",\n  \"cnpj\": \"\",\n  \"cep\": \"50000-000\",\n  \"logradouro\": \"Rua Postman, 10\",\n  \"bairro\": \"Boa Vista\",\n  \"estado\": \"PE\",\n  \"cidade\": \"Recife\",\n  \"pais\": \"Brasil\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Atualizar pessoa",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('telefone alterado', () => pm.expect(pm.response.json().telefone).to.eql('(81) 90000-1111'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/pessoa/atualizar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"nome\": \"{{nomePessoa}}\",\n  \"telefone\": \"(81) 90000-1111\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"{{emailPessoa}}\",\n  \"tipoPessoa\": \"PF\",\n  \"cnpj\": \"\",\n  \"cep\": \"50000-000\",\n  \"logradouro\": \"Rua Postman, 10\",\n  \"bairro\": \"Boa Vista\",\n  \"estado\": \"PE\",\n  \"cidade\": \"Recife\",\n  \"pais\": \"Brasil\",\n  \"id\": \"{{pessoaId}}\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Atualizar sem id -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Informe o id da pessoa que será atualizada.', () => pm.expect(pm.response.json().message).to.eql('Informe o id da pessoa que será atualizada.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/pessoa/atualizar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"nome\": \"{{nomePessoa}}\",\n  \"telefone\": \"(81) 91234-5678\",\n  \"cpf\": \"{{cpf}}\",\n  \"email\": \"{{emailPessoa}}\",\n  \"tipoPessoa\": \"PF\",\n  \"cnpj\": \"\",\n  \"cep\": \"50000-000\",\n  \"logradouro\": \"Rua Postman, 10\",\n  \"bairro\": \"Boa Vista\",\n  \"estado\": \"PE\",\n  \"cidade\": \"Recife\",\n  \"pais\": \"Brasil\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Buscar por id",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('mesmo cpf', () => pm.expect(pm.response.json().cpf).to.eql(pm.collectionVariables.get('cpf')));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/pessoa/buscarPorId/{{pessoaId}}"
-					}
-				},
-				{
-					"name": "Buscar por nome (minúsculo)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('1 resultado', () => pm.expect(pm.response.json()).to.have.length(1));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/pessoa/buscarPorNome?nome=postman pessoa {{sufixo}}"
-					}
-				},
-				{
-					"name": "Listar",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/pessoa/listar"
-					}
-				},
-				{
-					"name": "Paginado sort=nome asc",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('no máximo 5', () => pm.expect(pm.response.json().length).to.be.at.most(5));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/pessoa/paginado?page=0&size=5&sort=nome&direction=asc"
-					}
-				},
-				{
-					"name": "Paginado sort inválido -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Campo de ordenação inválido: senha. Use: id, nome, cpf, emai', () => pm.expect(pm.response.json().message).to.eql('Campo de ordenação inválido: senha. Use: id, nome, cpf, email, tipoPessoa ou dataCadastro.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/pessoa/paginado?sort=senha"
-					}
-				},
-				{
-					"name": "Total",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('número', () => pm.expect(pm.response.json()).to.be.a('number'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/pessoa/total"
-					}
-				}
-			]
-		},
-		{
-			"name": "Cliente/Funcionário e Usuário",
-			"item": [
-				{
-					"name": "Cadastrar cliente/funcionário",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('sem usuário ainda', () => pm.expect(pm.response.json().usuarioId).to.eql(null));",
-									"pm.collectionVariables.set('cfId', pm.response.json().id);"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/clienteFuncionario/cadastrar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"pessoaId\": \"{{pessoaId}}\",\n  \"tipoClienteFuncionario\": \"CLIENTE\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Pessoa já vinculada -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Esta pessoa já está cadastrada como cliente/funcionário.', () => pm.expect(pm.response.json().message).to.eql('Esta pessoa já está cadastrada como cliente/funcionário.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/clienteFuncionario/cadastrar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"pessoaId\": \"{{pessoaId}}\",\n  \"tipoClienteFuncionario\": \"FUNCIONARIO\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Atualizar tipo para FUNCIONARIO",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('tipo', () => pm.expect(pm.response.json().tipoClienteFuncionario).to.eql('FUNCIONARIO'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/clienteFuncionario/atualizar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"id\": \"{{cfId}}\",\n  \"pessoaId\": \"{{pessoaId}}\",\n  \"tipoClienteFuncionario\": \"FUNCIONARIO\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Buscar por id",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/clienteFuncionario/buscarPorId/{{cfId}}"
-					}
-				},
-				{
-					"name": "Buscar por nome da pessoa",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('1 resultado', () => pm.expect(pm.response.json()).to.have.length(1));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/clienteFuncionario/buscarPorNome?nome=postman pessoa {{sufixo}}"
-					}
-				},
-				{
-					"name": "Paginado sort=pessoa",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/clienteFuncionario/paginado?sort=pessoa&direction=asc"
-					}
-				},
-				{
-					"name": "Total",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/clienteFuncionario/total"
-					}
-				},
-				{
-					"name": "Cadastrar usuário de acesso (ROLE_USER)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.collectionVariables.set('usuarioId', pm.response.json().id);",
-									"pm.collectionVariables.set('loginUsuario', 'postman.user.' + pm.collectionVariables.get('sufixo') + '@vanguard.test');"
-								]
-							}
-						}
-					],
+					"name": "Cadastrar",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -1587,44 +77,12 @@
 						"url": "{{baseUrl}}/api/usuario/cadastrar",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"login\": \"postman.user.{{sufixo}}@vanguard.test\",\n  \"senha\": \"{{senhaUsuarioTeste}}\",\n  \"pessoaId\": \"{{pessoaId}}\"\n}"
+							"raw": "{\n  \"login\": \"usuario@email.com\",\n  \"senha\": \"senha123\",\n  \"pessoaId\": 1\n}"
 						}
 					}
 				},
 				{
-					"name": "Perfis do novo usuário",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('só ROLE_USER', () => { const r = pm.response.json(); pm.expect(r).to.have.length(1); pm.expect(r[0].acesso).to.eql('ROLE_USER'); });"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/roleUsuario/listarPorUsuario/{{usuarioId}}"
-					}
-				},
-				{
-					"name": "Login do usuário comum",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.collectionVariables.set('tokenUser', pm.response.json().token);"
-								]
-							}
-						}
-					],
+					"name": "Atualizar",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -1633,211 +91,77 @@
 								"value": "application/json"
 							}
 						],
-						"url": "{{baseUrl}}/api/usuario/login",
+						"url": "{{baseUrl}}/api/usuario/atualizar",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"login\": \"{{loginUsuario}}\",\n  \"senha\": \"{{senhaUsuarioTeste}}\"\n}"
-						},
-						"auth": {
-							"type": "noauth"
+							"raw": "{\n  \"id\": 1,\n  \"login\": \"usuario@email.com\",\n  \"pessoaId\": 1\n}"
 						}
 					}
 				},
 				{
-					"name": "Deletar cliente/funcionário com usuário -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Este cliente/funcionário possui usuário de acesso vinculado.', () => pm.expect(pm.response.json().message).to.eql('Este cliente/funcionário possui usuário de acesso vinculado. Delete o usuário antes.'));"
-								]
+					"name": "Alterar senha",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
 							}
+						],
+						"url": "{{baseUrl}}/api/usuario/alterarSenha",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"idUsuario\": 1,\n  \"senhaAtual\": \"senha123\",\n  \"novaSenha\": \"novaSenha123\",\n  \"confirmarNovaSenha\": \"novaSenha123\"\n}"
 						}
-					],
+					}
+				},
+				{
+					"name": "Listar",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/usuario/listar"
+					}
+				},
+				{
+					"name": "Paginado",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/usuario/paginado?page=0&size=10&sort=id&direction=desc"
+					}
+				},
+				{
+					"name": "Buscar por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/usuario/buscarPorId/1"
+					}
+				},
+				{
+					"name": "Deletar por ID",
 					"request": {
 						"method": "DELETE",
 						"header": [],
-						"url": "{{baseUrl}}/api/clienteFuncionario/deletarPorId/{{cfId}}"
+						"url": "{{baseUrl}}/api/usuario/deletarPorId/1"
 					}
 				}
 			]
 		},
 		{
-			"name": "Perfil de acesso (ROLE_USER x ROLE_ADMIN)",
+			"name": "Empresa",
 			"item": [
 				{
-					"name": "Usuário comum lista produtos -> 200",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
+					"name": "Empresa logada",
 					"request": {
 						"method": "GET",
 						"header": [],
-						"url": "{{baseUrl}}/api/produto/listar",
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
-						}
+						"url": "{{baseUrl}}/api/empresa/logada"
 					}
 				},
 				{
-					"name": "Usuário comum lê a empresa -> 200",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/empresa/logada",
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Usuário comum deleta pessoa -> 403",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));",
-									"pm.test('mensagem: Usuário autenticado, mas não possui acesso a determinado rec', () => pm.expect(pm.response.json().message).to.eql('Usuário autenticado, mas não possui acesso a determinado recurso!'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/pessoa/deletarPorId/{{pessoaId}}",
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Usuário comum lista perfis -> 403",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));",
-									"pm.test('mensagem: Usuário autenticado, mas não possui acesso a determinado rec', () => pm.expect(pm.response.json().message).to.eql('Usuário autenticado, mas não possui acesso a determinado recurso!'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/roleUsuario/listarPorUsuario/{{usuarioId}}",
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Usuário comum se promove a admin -> 403",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));",
-									"pm.test('mensagem: Usuário autenticado, mas não possui acesso a determinado rec', () => pm.expect(pm.response.json().message).to.eql('Usuário autenticado, mas não possui acesso a determinado recurso!'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/roleUsuario/adicionar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"roleId\": \"{{roleAdminId}}\"\n}"
-						},
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Usuário comum altera empresa -> 403",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
-								]
-							}
-						}
-					],
+					"name": "Atualizar",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -1849,63 +173,41 @@
 						"url": "{{baseUrl}}/api/empresa/atualizar",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"logoMarca\": \"x.png\"\n}"
-						},
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
+							"raw": "{\n  \"logoMarca\": \"logo.png\"\n}"
 						}
 					}
-				},
+				}
+			]
+		},
+		{
+			"name": "Plano",
+			"item": [
 				{
-					"name": "Usuário comum em /api/admin/** -> 403",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
-								]
-							}
-						}
-					],
+					"name": "Listar",
 					"request": {
 						"method": "GET",
 						"header": [],
-						"url": "{{baseUrl}}/api/admin/qualquer",
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
-						}
+						"url": "{{baseUrl}}/api/plano/listar"
 					}
 				},
 				{
-					"name": "Usuário comum altera valor do plano -> 403",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));",
-									"pm.test('mensagem: sem acesso', () => pm.expect(pm.response.json().message).to.eql('Usuário autenticado, mas não possui acesso a determinado recurso!'));"
-								]
-							}
-						}
-					],
+					"name": "Buscar por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/plano/buscarPorId/1"
+					}
+				},
+				{
+					"name": "Buscar por nome",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/plano/buscarPorNome?nome=plano"
+					}
+				},
+				{
+					"name": "Alterar valor",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -1917,34 +219,17 @@
 						"url": "{{baseUrl}}/api/plano/alterarValor",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"idPlano\": {{planoAlteravelId}},\n  \"valorMensal\": 99\n}"
-						},
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
+							"raw": "{\n  \"idPlano\": 2,\n  \"valorMensal\": 99.9\n}"
 						}
 					}
-				},
+				}
+			]
+		},
+		{
+			"name": "Role",
+			"item": [
 				{
-					"name": "Usuário comum cadastra role -> 403",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));",
-									"pm.test('mensagem: Usuário autenticado, mas não possui acesso a determinado recurso!', () => pm.expect(pm.response.json().message).to.eql('Usuário autenticado, mas não possui acesso a determinado recurso!'));"
-								]
-							}
-						}
-					],
+					"name": "Salvar",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -1956,241 +241,12 @@
 						"url": "{{baseUrl}}/api/role/salvar",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"acesso\": \"ROLE_INVASAO_COMUM\"\n}"
-						},
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
+							"raw": "{\n  \"acesso\": \"ROLE_FINANCEIRO\"\n}"
 						}
 					}
 				},
 				{
-					"name": "Usuário comum exclui role -> 403",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));",
-									"pm.test('mensagem: Usuário autenticado, mas não possui acesso a determinado recurso!', () => pm.expect(pm.response.json().message).to.eql('Usuário autenticado, mas não possui acesso a determinado recurso!'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/role/deletarPorId/{{roleNovoId}}",
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Admin promove o usuário a ROLE_ADMIN",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('perfil', () => pm.expect(pm.response.json().acesso).to.eql('ROLE_ADMIN'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/roleUsuario/adicionar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"roleId\": \"{{roleAdminId}}\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Mesmo token já enxerga perfis -> 200",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('dois perfis', () => pm.expect(pm.response.json()).to.have.length(2));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/roleUsuario/listarPorUsuario/{{usuarioId}}",
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
-						},
-						"description": "Os perfis são relidos do banco a cada requisição, então não precisa de novo login."
-					}
-				},
-				{
-					"name": "Admin da empresa altera valor do plano -> 403",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));",
-									"pm.test('mensagem: sem acesso', () => pm.expect(pm.response.json().message).to.eql('Usuário autenticado, mas não possui acesso a determinado recurso!'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/plano/alterarValor",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"idPlano\": {{planoAlteravelId}},\n  \"valorMensal\": 99\n}"
-						},
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Admin da empresa se dá ROLE_SUPER_ADMIN -> 403",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));",
-									"pm.test('mensagem', () => pm.expect(pm.response.json().message).to.eql('Somente o administrador do sistema pode gerenciar o perfil ROLE_SUPER_ADMIN.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/roleUsuario/adicionar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"roleId\": {{roleSuperAdminId}}\n}"
-						},
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Admin da empresa cadastra role -> 403",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));",
-									"pm.test('mensagem: Usuário autenticado, mas não possui acesso a determinado recurso!', () => pm.expect(pm.response.json().message).to.eql('Usuário autenticado, mas não possui acesso a determinado recurso!'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/role/salvar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"acesso\": \"ROLE_INVASAO_ADMIN\"\n}"
-						},
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Admin da empresa renomeia role -> 403",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));",
-									"pm.test('mensagem: Usuário autenticado, mas não possui acesso a determinado recurso!', () => pm.expect(pm.response.json().message).to.eql('Usuário autenticado, mas não possui acesso a determinado recurso!'));"
-								]
-							}
-						}
-					],
+					"name": "Atualizar",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -2202,248 +258,12 @@
 						"url": "{{baseUrl}}/api/role/atualizar",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"id\": {{roleNovoId}},\n  \"acesso\": \"ROLE_INVASAO_ADMIN\"\n}"
-						},
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
+							"raw": "{\n  \"id\": 1,\n  \"acesso\": \"ROLE_FINANCEIRO\"\n}"
 						}
 					}
 				},
 				{
-					"name": "Admin da empresa exclui role -> 403",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));",
-									"pm.test('mensagem: Usuário autenticado, mas não possui acesso a determinado recurso!', () => pm.expect(pm.response.json().message).to.eql('Usuário autenticado, mas não possui acesso a determinado recurso!'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/role/deletarPorId/{{roleNovoId}}",
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Perfil repetido -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/roleUsuario/adicionar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"roleId\": \"{{roleAdminId}}\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Admin remove o ROLE_ADMIN",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/roleUsuario/remover?usuarioId={{usuarioId}}&roleId={{roleAdminId}}"
-					}
-				},
-				{
-					"name": "Remover o último perfil -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: O usuário deve ter pelo menos um perfil de acesso.', () => pm.expect(pm.response.json().message).to.eql('O usuário deve ter pelo menos um perfil de acesso.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/roleUsuario/remover?usuarioId={{usuarioId}}&roleId={{roleUserId}}"
-					}
-				},
-				{
-					"name": "Perfil inexistente -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Perfil de acesso não encontrado.', () => pm.expect(pm.response.json().message).to.eql('Perfil de acesso não encontrado.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/roleUsuario/adicionar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"roleId\": 999999999\n}"
-						}
-					}
-				},
-				{
-					"name": "Vincula o role novo ao usuário",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('perfil', () => pm.expect(pm.response.json().acesso).to.eql(pm.collectionVariables.get('roleNovoAcesso')));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/roleUsuario/adicionar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"roleId\": {{roleNovoId}}\n}"
-						}
-					}
-				},
-				{
-					"name": "Excluir role vinculado a usuário -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"const esperado = 'O acesso ' + pm.collectionVariables.get('roleNovoAcesso') + ' está vinculado a 1 usuário e não pode ser excluído. Remova o perfil dos usuários antes de excluir.';",
-									"pm.test('mensagem: role vinculado', () => pm.expect(pm.response.json().message).to.eql(esperado));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/role/deletarPorId/{{roleNovoId}}"
-					}
-				},
-				{
-					"name": "Desvincula o role novo do usuário",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/roleUsuario/remover?usuarioId={{usuarioId}}&roleId={{roleNovoId}}"
-					}
-				},
-				{
-					"name": "Super admin exclui o role novo",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/role/deletarPorId/{{roleNovoId}}"
-					}
-				},
-				{
-					"name": "Role excluído some da listagem",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('não contém o role excluído', () => pm.expect(pm.response.json().map(r => r.acesso)).to.not.include(pm.collectionVariables.get('roleNovoAcesso')));"
-								]
-							}
-						}
-					],
+					"name": "Listar",
 					"request": {
 						"method": "GET",
 						"header": [],
@@ -2451,44 +271,232 @@
 					}
 				},
 				{
-					"name": "Excluir o role de novo -> 404",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('404', () => pm.response.to.have.status(404));",
-									"pm.test('mensagem: Acesso não encontrado.', () => pm.expect(pm.response.json().message).to.eql('Acesso não encontrado.'));"
-								]
-							}
-						}
-					],
+					"name": "Deletar por ID",
 					"request": {
 						"method": "DELETE",
 						"header": [],
-						"url": "{{baseUrl}}/api/role/deletarPorId/{{roleNovoId}}"
+						"url": "{{baseUrl}}/api/role/deletarPorId/1"
 					}
 				}
 			]
 		},
 		{
-			"name": "Produto e Movimentação de estoque",
+			"name": "Role Usuário",
 			"item": [
 				{
-					"name": "Cadastrar categoria do produto",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.collectionVariables.set('categoriaId', pm.response.json().id);"
-								]
+					"name": "Adicionar perfil",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
 							}
+						],
+						"url": "{{baseUrl}}/api/roleUsuario/adicionar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"usuarioId\": 1,\n  \"roleId\": 1\n}"
 						}
-					],
+					}
+				},
+				{
+					"name": "Remover perfil",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/roleUsuario/remover?usuarioId=1&roleId=1"
+					}
+				},
+				{
+					"name": "Listar por usuário",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/roleUsuario/listarPorUsuario/1"
+					}
+				}
+			]
+		},
+		{
+			"name": "Pessoa",
+			"item": [
+				{
+					"name": "Cadastrar",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/pessoa/cadastrar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nome\": \"Fulano de Tal\",\n  \"telefone\": \"(81) 91234-5678\",\n  \"cpf\": \"12345678909\",\n  \"email\": \"fulano@email.com\",\n  \"tipoPessoa\": \"PF\",\n  \"cnpj\": \"\",\n  \"cep\": \"50000-000\",\n  \"logradouro\": \"Rua Exemplo, 10\",\n  \"bairro\": \"Boa Vista\",\n  \"estado\": \"PE\",\n  \"cidade\": \"Recife\",\n  \"pais\": \"Brasil\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Atualizar",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/pessoa/atualizar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": 1,\n  \"nome\": \"Fulano de Tal\",\n  \"telefone\": \"(81) 91234-5678\",\n  \"cpf\": \"12345678909\",\n  \"email\": \"fulano@email.com\",\n  \"tipoPessoa\": \"PF\",\n  \"cnpj\": \"\",\n  \"cep\": \"50000-000\",\n  \"logradouro\": \"Rua Exemplo, 10\",\n  \"bairro\": \"Boa Vista\",\n  \"estado\": \"PE\",\n  \"cidade\": \"Recife\",\n  \"pais\": \"Brasil\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Listar",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/pessoa/listar"
+					}
+				},
+				{
+					"name": "Paginado",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/pessoa/paginado?page=0&size=10&sort=id&direction=desc"
+					}
+				},
+				{
+					"name": "Buscar por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/pessoa/buscarPorId/1"
+					}
+				},
+				{
+					"name": "Buscar por nome",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/pessoa/buscarPorNome?nome=fulano"
+					}
+				},
+				{
+					"name": "Total",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/pessoa/total"
+					}
+				},
+				{
+					"name": "Deletar por ID",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/pessoa/deletarPorId/1"
+					}
+				}
+			]
+		},
+		{
+			"name": "Cliente/Funcionário",
+			"item": [
+				{
+					"name": "Cadastrar",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/clienteFuncionario/cadastrar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"pessoaId\": 1,\n  \"tipoClienteFuncionario\": \"CLIENTE\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Atualizar",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/api/clienteFuncionario/atualizar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": 1,\n  \"pessoaId\": 1,\n  \"tipoClienteFuncionario\": \"CLIENTE\"\n}"
+						}
+					}
+				},
+				{
+					"name": "Listar",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/clienteFuncionario/listar"
+					}
+				},
+				{
+					"name": "Paginado",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/clienteFuncionario/paginado?page=0&size=10&sort=id&direction=desc"
+					}
+				},
+				{
+					"name": "Buscar por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/clienteFuncionario/buscarPorId/1"
+					}
+				},
+				{
+					"name": "Buscar por nome",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/clienteFuncionario/buscarPorNome?nome=fulano"
+					}
+				},
+				{
+					"name": "Total",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/clienteFuncionario/total"
+					}
+				},
+				{
+					"name": "Deletar por ID",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/clienteFuncionario/deletarPorId/1"
+					}
+				}
+			]
+		},
+		{
+			"name": "Categoria",
+			"item": [
+				{
+					"name": "Cadastrar",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -2500,25 +508,82 @@
 						"url": "{{baseUrl}}/api/categoria/cadastrar",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"nome\": \"Postman Cat Produto {{sufixo}}\"\n}"
+							"raw": "{\n  \"nome\": \"Categoria exemplo\"\n}"
 						}
 					}
 				},
 				{
-					"name": "Cadastrar produto",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('categoria', () => pm.expect(pm.response.json().categoriaId).to.eql(Number(pm.collectionVariables.get('categoriaId'))));",
-									"pm.collectionVariables.set('produtoId', pm.response.json().id);"
-								]
+					"name": "Atualizar",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
 							}
+						],
+						"url": "{{baseUrl}}/api/categoria/atualizar",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"id\": 1,\n  \"nome\": \"Categoria exemplo\"\n}"
 						}
-					],
+					}
+				},
+				{
+					"name": "Listar",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/categoria/listar"
+					}
+				},
+				{
+					"name": "Paginado",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/categoria/paginado?page=0&size=10&sort=id&direction=desc"
+					}
+				},
+				{
+					"name": "Buscar por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/categoria/buscarPorId/1"
+					}
+				},
+				{
+					"name": "Buscar por nome",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/categoria/buscarPorNome?nome=categoria"
+					}
+				},
+				{
+					"name": "Total",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/categoria/total"
+					}
+				},
+				{
+					"name": "Deletar por ID",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/categoria/deletarPorId/1"
+					}
+				}
+			]
+		},
+		{
+			"name": "Produto",
+			"item": [
+				{
+					"name": "Cadastrar",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -2530,110 +595,12 @@
 						"url": "{{baseUrl}}/api/produto/cadastrar",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"nome\": \"Postman Produto {{sufixo}}\",\n  \"descricao\": \"Produto de teste\",\n  \"imagem\": \"produto.png\",\n  \"unidadeMedida\": \"UNIDADE\",\n  \"preco\": 12.5,\n  \"estoque\": 10,\n  \"estoqueMin\": 1,\n  \"sku\": \"POSTMAN-{{sufixo}}\",\n  \"codigoBarra\": \"PM{{sufixo}}\",\n  \"categoriaId\": \"{{categoriaId}}\"\n}"
+							"raw": "{\n  \"nome\": \"Produto Exemplo\",\n  \"descricao\": \"Descrição do produto\",\n  \"imagem\": \"produto.png\",\n  \"unidadeMedida\": \"UNIDADE\",\n  \"preco\": 12.5,\n  \"estoque\": 10,\n  \"estoqueMin\": 1,\n  \"sku\": \"SKU-001\",\n  \"codigoBarra\": \"7890000000001\",\n  \"categoriaId\": 1\n}"
 						}
 					}
 				},
 				{
-					"name": "Nome duplicado -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Já existe um produto com o mesmo nome para a empresa logada.', () => pm.expect(pm.response.json().message).to.eql('Já existe um produto com o mesmo nome para a empresa logada.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/produto/cadastrar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"nome\": \"Postman Produto {{sufixo}}\",\n  \"descricao\": \"Produto de teste\",\n  \"imagem\": \"produto.png\",\n  \"unidadeMedida\": \"UNIDADE\",\n  \"preco\": 12.5,\n  \"estoque\": 10,\n  \"estoqueMin\": 1,\n  \"sku\": \"OUTRO-{{sufixo}}\",\n  \"codigoBarra\": \"X{{sufixo}}\",\n  \"categoriaId\": \"{{categoriaId}}\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Preço negativo -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Preço do produto não pode ser negativo!', () => pm.expect(pm.response.json().message).to.eql('Preço do produto não pode ser negativo!'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/produto/cadastrar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"nome\": \"Postman Produto {{sufixo}}\",\n  \"descricao\": \"Produto de teste\",\n  \"imagem\": \"produto.png\",\n  \"unidadeMedida\": \"UNIDADE\",\n  \"preco\": -1,\n  \"estoque\": 10,\n  \"estoqueMin\": 1,\n  \"sku\": \"POSTMAN-{{sufixo}}\",\n  \"codigoBarra\": \"PM{{sufixo}}\",\n  \"categoriaId\": \"{{categoriaId}}\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Categoria inexistente -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/produto/cadastrar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"nome\": \"Outro {{sufixo}}\",\n  \"descricao\": \"Produto de teste\",\n  \"imagem\": \"produto.png\",\n  \"unidadeMedida\": \"UNIDADE\",\n  \"preco\": 12.5,\n  \"estoque\": 10,\n  \"estoqueMin\": 1,\n  \"sku\": \"POSTMAN-{{sufixo}}\",\n  \"codigoBarra\": \"PM{{sufixo}}\",\n  \"categoriaId\": 999999999\n}"
-						}
-					}
-				},
-				{
-					"name": "Atualizar produto (descrição)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('descrição', () => pm.expect(pm.response.json().descricao).to.eql('Descrição nova'));"
-								]
-							}
-						}
-					],
+					"name": "Atualizar",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -2645,62 +612,44 @@
 						"url": "{{baseUrl}}/api/produto/atualizar",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"nome\": \"Postman Produto {{sufixo}}\",\n  \"descricao\": \"Descrição nova\",\n  \"imagem\": \"produto.png\",\n  \"unidadeMedida\": \"UNIDADE\",\n  \"preco\": 12.5,\n  \"estoque\": 10,\n  \"estoqueMin\": 1,\n  \"sku\": \"POSTMAN-{{sufixo}}\",\n  \"codigoBarra\": \"PM{{sufixo}}\",\n  \"categoriaId\": \"{{categoriaId}}\",\n  \"id\": \"{{produtoId}}\"\n}"
+							"raw": "{\n  \"id\": 1,\n  \"nome\": \"Produto Exemplo\",\n  \"descricao\": \"Descrição do produto\",\n  \"imagem\": \"produto.png\",\n  \"unidadeMedida\": \"UNIDADE\",\n  \"preco\": 12.5,\n  \"estoque\": 10,\n  \"estoqueMin\": 1,\n  \"sku\": \"SKU-001\",\n  \"codigoBarra\": \"7890000000001\",\n  \"categoriaId\": 1\n}"
 						}
+					}
+				},
+				{
+					"name": "Listar",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/produto/listar"
+					}
+				},
+				{
+					"name": "Paginado",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/produto/paginado?page=0&size=10&sort=id&direction=desc"
+					}
+				},
+				{
+					"name": "Buscar por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/produto/buscarPorId/1"
 					}
 				},
 				{
 					"name": "Buscar por nome",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('1 resultado', () => pm.expect(pm.response.json()).to.have.length(1));"
-								]
-							}
-						}
-					],
 					"request": {
 						"method": "GET",
 						"header": [],
-						"url": "{{baseUrl}}/api/produto/buscarPorNome?nome=postman produto {{sufixo}}"
-					}
-				},
-				{
-					"name": "Paginado sort=preco desc",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/produto/paginado?sort=preco&direction=desc&size=3"
+						"url": "{{baseUrl}}/api/produto/buscarPorNome?nome=produto"
 					}
 				},
 				{
 					"name": "Total",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
 					"request": {
 						"method": "GET",
 						"header": [],
@@ -2708,41 +657,20 @@
 					}
 				},
 				{
-					"name": "Categoria em uso não pode ser deletada -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Esta categoria possui produtos vinculados e não pode ser del', () => pm.expect(pm.response.json().message).to.eql('Esta categoria possui produtos vinculados e não pode ser deletada.'));"
-								]
-							}
-						}
-					],
+					"name": "Deletar por ID",
 					"request": {
 						"method": "DELETE",
 						"header": [],
-						"url": "{{baseUrl}}/api/categoria/deletarPorId/{{categoriaId}}"
+						"url": "{{baseUrl}}/api/produto/deletarPorId/1"
 					}
-				},
+				}
+			]
+		},
+		{
+			"name": "Movimentação de produto",
+			"item": [
 				{
-					"name": "Entrada de 5 unidades",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('estoque 15', () => pm.expect(pm.response.json().estoqueAtualProduto).to.eql(15));",
-									"pm.test('preço do produto', () => pm.expect(pm.response.json().valorPreco).to.eql(12.5));",
-									"pm.collectionVariables.set('movimentacaoId', pm.response.json().id);"
-								]
-							}
-						}
-					],
+					"name": "Cadastrar",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -2754,93 +682,12 @@
 						"url": "{{baseUrl}}/api/movimentacaoProduto/cadastrar",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"produtoId\": \"{{produtoId}}\",\n  \"tipoMovimentacaoProduto\": \"ENTRADA_COMPRA\",\n  \"quantidade\": 5\n}"
-						},
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
+							"raw": "{\n  \"produtoId\": 1,\n  \"tipoMovimentacaoProduto\": \"ENTRADA_COMPRA\",\n  \"quantidade\": 5\n}"
 						}
 					}
 				},
 				{
-					"name": "Saída maior que o estoque -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('estoque insuficiente', () => pm.expect(pm.response.json().message).to.match(/^Estoque insuficiente/));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/movimentacaoProduto/cadastrar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"produtoId\": \"{{produtoId}}\",\n  \"tipoMovimentacaoProduto\": \"SAIDA_VENDA\",\n  \"quantidade\": 50\n}"
-						},
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Estoque continua 15",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('estoque 15', () => pm.expect(pm.response.json().estoque).to.eql(15));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/produto/buscarPorId/{{produtoId}}"
-					}
-				},
-				{
-					"name": "Atualizar entrada para 3 (estorna e reaplica)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('estoque 13', () => pm.expect(pm.response.json().estoqueAtualProduto).to.eql(13));"
-								]
-							}
-						}
-					],
+					"name": "Atualizar",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -2852,100 +699,73 @@
 						"url": "{{baseUrl}}/api/movimentacaoProduto/atualizar",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"id\": \"{{movimentacaoId}}\",\n  \"produtoId\": \"{{produtoId}}\",\n  \"tipoMovimentacaoProduto\": \"ENTRADA_COMPRA\",\n  \"quantidade\": 3\n}"
+							"raw": "{\n  \"id\": 1,\n  \"produtoId\": 1,\n  \"tipoMovimentacaoProduto\": \"ENTRADA_COMPRA\",\n  \"quantidade\": 5\n}"
 						}
 					}
 				},
 				{
-					"name": "Movimentações do produto",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('1 movimentação', () => pm.expect(pm.response.json()).to.have.length(1));"
-								]
-							}
-						}
-					],
+					"name": "Listar",
 					"request": {
 						"method": "GET",
 						"header": [],
-						"url": "{{baseUrl}}/api/movimentacaoProduto/listarPorProduto/{{produtoId}}"
+						"url": "{{baseUrl}}/api/movimentacaoProduto/listar"
 					}
 				},
 				{
-					"name": "Paginado sort=produto",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
+					"name": "Paginado",
 					"request": {
 						"method": "GET",
 						"header": [],
-						"url": "{{baseUrl}}/api/movimentacaoProduto/paginado?sort=produto&direction=asc"
+						"url": "{{baseUrl}}/api/movimentacaoProduto/paginado?page=0&size=10&sort=id&direction=desc"
 					}
 				},
 				{
-					"name": "Usuário comum deleta movimentação -> 403",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
-								]
-							}
-						}
-					],
+					"name": "Buscar por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/movimentacaoProduto/buscarPorId/1"
+					}
+				},
+				{
+					"name": "Total",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/movimentacaoProduto/total"
+					}
+				},
+				{
+					"name": "Deletar por ID",
 					"request": {
 						"method": "DELETE",
 						"header": [],
-						"url": "{{baseUrl}}/api/movimentacaoProduto/deletarPorId/{{movimentacaoId}}",
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
-						}
+						"url": "{{baseUrl}}/api/movimentacaoProduto/deletarPorId/1"
+					}
+				},
+				{
+					"name": "Listar por produto",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/movimentacaoProduto/listarPorProduto/1"
+					}
+				},
+				{
+					"name": "Listar por pedido",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/movimentacaoProduto/listarPorPedido/1"
 					}
 				}
 			]
 		},
 		{
-			"name": "Pedido e Itens",
+			"name": "Pedido",
 			"item": [
 				{
-					"name": "Cadastrar pedido (usuário comum como vendedor)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"const b = pm.response.json();",
-									"pm.test('defaults', () => { pm.expect(b.status).to.eql('PENDENTE'); pm.expect(b.subTotal).to.eql(0); pm.expect(b.total).to.eql(10); });",
-									"pm.test('vendedor = logado', () => pm.expect(b.vendedorId).to.eql(Number(pm.collectionVariables.get('usuarioId'))));",
-									"pm.collectionVariables.set('pedidoId', pm.response.json().id);"
-								]
-							}
-						}
-					],
+					"name": "Cadastrar",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -2957,34 +777,12 @@
 						"url": "{{baseUrl}}/api/pedido/cadastrar",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"numeroPedido\": \"POSTMAN-{{sufixo}}\",\n  \"tipoPedido\": \"VENDA\",\n  \"formaPagamento\": \"PIX\",\n  \"clienteId\": \"{{usuarioId}}\",\n  \"frete\": 10\n}"
-						},
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
+							"raw": "{\n  \"numeroPedido\": \"PED-001\",\n  \"tipoPedido\": \"VENDA\",\n  \"formaPagamento\": \"PIX\",\n  \"clienteId\": 1,\n  \"frete\": 10\n}"
 						}
 					}
 				},
 				{
-					"name": "Número duplicado -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Já existe um pedido com este número.', () => pm.expect(pm.response.json().message).to.eql('Já existe um pedido com este número.'));"
-								]
-							}
-						}
-					],
+					"name": "Atualizar",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -2993,86 +791,68 @@
 								"value": "application/json"
 							}
 						],
-						"url": "{{baseUrl}}/api/pedido/cadastrar",
+						"url": "{{baseUrl}}/api/pedido/atualizar",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"numeroPedido\": \"POSTMAN-{{sufixo}}\",\n  \"tipoPedido\": \"VENDA\",\n  \"formaPagamento\": \"PIX\",\n  \"clienteId\": \"{{usuarioId}}\",\n  \"frete\": 10\n}"
+							"raw": "{\n  \"id\": 1,\n  \"numeroPedido\": \"PED-001\",\n  \"tipoPedido\": \"VENDA\",\n  \"formaPagamento\": \"PIX\",\n  \"clienteId\": 1,\n  \"frete\": 10\n}"
 						}
 					}
 				},
 				{
-					"name": "Desconto maior que o pedido -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: O desconto não pode ser maior que o valor do pedido (subtota', () => pm.expect(pm.response.json().message).to.eql('O desconto não pode ser maior que o valor do pedido (subtotal + frete + taxas).'));"
-								]
-							}
-						}
-					],
+					"name": "Listar",
 					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/pedido/cadastrar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"numeroPedido\": \"POSTMAN-D-{{sufixo}}\",\n  \"tipoPedido\": \"VENDA\",\n  \"formaPagamento\": \"PIX\",\n  \"clienteId\": \"{{usuarioId}}\",\n  \"frete\": 10,\n  \"desconto\": 50\n}"
-						}
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/pedido/listar"
 					}
 				},
 				{
-					"name": "Cadastrar já cancelado -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Um pedido novo não pode ser cadastrado como cancelado ou ent', () => pm.expect(pm.response.json().message).to.eql('Um pedido novo não pode ser cadastrado como cancelado ou entregue.'));"
-								]
-							}
-						}
-					],
+					"name": "Paginado",
 					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/pedido/cadastrar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"numeroPedido\": \"POSTMAN-C-{{sufixo}}\",\n  \"tipoPedido\": \"VENDA\",\n  \"formaPagamento\": \"PIX\",\n  \"clienteId\": \"{{usuarioId}}\",\n  \"frete\": 10,\n  \"status\": \"CANCELADO\"\n}"
-						}
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/pedido/paginado?page=0&size=10&sort=id&direction=desc"
 					}
 				},
 				{
-					"name": "Adicionar item 2 x 12,50",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('total 25', () => pm.expect(pm.response.json().total).to.eql(25));",
-									"pm.collectionVariables.set('itemId', pm.response.json().id);"
-								]
-							}
-						}
-					],
+					"name": "Buscar por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/pedido/buscarPorId/1"
+					}
+				},
+				{
+					"name": "Buscar por número",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/pedido/buscarPorNumero?numeroPedido=PED-001"
+					}
+				},
+				{
+					"name": "Total",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/pedido/total"
+					}
+				},
+				{
+					"name": "Deletar por ID",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/pedido/deletarPorId/1"
+					}
+				}
+			]
+		},
+		{
+			"name": "Item do pedido",
+			"item": [
+				{
+					"name": "Cadastrar",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -3084,54 +864,12 @@
 						"url": "{{baseUrl}}/api/itemPedido/cadastrar",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"pedidoId\": \"{{pedidoId}}\",\n  \"produtoId\": \"{{produtoId}}\",\n  \"quantidade\": 2\n}"
-						},
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
+							"raw": "{\n  \"pedidoId\": 1,\n  \"produtoId\": 1,\n  \"quantidade\": 2\n}"
 						}
 					}
 				},
 				{
-					"name": "Total do pedido = 35",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('subtotal 25 + frete 10', () => { pm.expect(pm.response.json().subTotal).to.eql(25); pm.expect(pm.response.json().total).to.eql(35); });"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/pedido/buscarPorId/{{pedidoId}}"
-					}
-				},
-				{
-					"name": "Alterar item para 4",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('50 - 5 de desconto', () => pm.expect(pm.response.json().total).to.eql(45));"
-								]
-							}
-						}
-					],
+					"name": "Atualizar",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -3143,264 +881,41 @@
 						"url": "{{baseUrl}}/api/itemPedido/atualizar",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"id\": \"{{itemId}}\",\n  \"pedidoId\": \"{{pedidoId}}\",\n  \"produtoId\": \"{{produtoId}}\",\n  \"quantidade\": 4,\n  \"desconto\": 5\n}"
+							"raw": "{\n  \"id\": 1,\n  \"pedidoId\": 1,\n  \"produtoId\": 1,\n  \"quantidade\": 4,\n  \"desconto\": 0\n}"
 						}
 					}
 				},
 				{
-					"name": "Total do pedido = 55",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('total 55', () => pm.expect(pm.response.json().total).to.eql(55));"
-								]
-							}
-						}
-					],
+					"name": "Buscar por ID",
 					"request": {
 						"method": "GET",
 						"header": [],
-						"url": "{{baseUrl}}/api/pedido/buscarPorId/{{pedidoId}}"
+						"url": "{{baseUrl}}/api/itemPedido/buscarPorId/1"
 					}
 				},
 				{
-					"name": "Produto repetido no pedido -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Este produto já está no pedido. Altere a quantidade do item ', () => pm.expect(pm.response.json().message).to.eql('Este produto já está no pedido. Altere a quantidade do item existente.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/itemPedido/cadastrar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"pedidoId\": \"{{pedidoId}}\",\n  \"produtoId\": \"{{produtoId}}\",\n  \"quantidade\": 1\n}"
-						}
-					}
-				},
-				{
-					"name": "Itens do pedido",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('1 item', () => pm.expect(pm.response.json()).to.have.length(1));"
-								]
-							}
-						}
-					],
+					"name": "Listar por pedido",
 					"request": {
 						"method": "GET",
 						"header": [],
-						"url": "{{baseUrl}}/api/itemPedido/listarPorPedido/{{pedidoId}}"
+						"url": "{{baseUrl}}/api/itemPedido/listarPorPedido/1"
 					}
 				},
 				{
-					"name": "Buscar por número",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('1 resultado', () => pm.expect(pm.response.json()).to.have.length(1));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/pedido/buscarPorNumero?numeroPedido=postman-{{sufixo}}"
-					}
-				},
-				{
-					"name": "Paginado sort=total",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/pedido/paginado?sort=total&direction=desc"
-					}
-				},
-				{
-					"name": "Total de pedidos",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/pedido/total"
-					}
-				},
-				{
-					"name": "Usuário comum deleta pedido -> 403",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
-								]
-							}
-						}
-					],
+					"name": "Deletar por ID",
 					"request": {
 						"method": "DELETE",
 						"header": [],
-						"url": "{{baseUrl}}/api/pedido/deletarPorId/{{pedidoId}}",
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Cancelar pedido",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('data de cancelamento', () => pm.expect(pm.response.json().dataCancelamento).to.be.a('string'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/pedido/atualizar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"numeroPedido\": \"POSTMAN-{{sufixo}}\",\n  \"tipoPedido\": \"VENDA\",\n  \"formaPagamento\": \"PIX\",\n  \"clienteId\": \"{{usuarioId}}\",\n  \"frete\": 10,\n  \"id\": \"{{pedidoId}}\",\n  \"status\": \"CANCELADO\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Pedido cancelado não aceita alteração -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Pedido cancelado ou entregue não pode ser alterado.', () => pm.expect(pm.response.json().message).to.eql('Pedido cancelado ou entregue não pode ser alterado.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/pedido/atualizar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"numeroPedido\": \"POSTMAN-{{sufixo}}\",\n  \"tipoPedido\": \"VENDA\",\n  \"formaPagamento\": \"PIX\",\n  \"clienteId\": \"{{usuarioId}}\",\n  \"frete\": 10,\n  \"id\": \"{{pedidoId}}\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Pedido cancelado não aceita item -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Não é possível alterar itens de um pedido cancelado ou entre', () => pm.expect(pm.response.json().message).to.eql('Não é possível alterar itens de um pedido cancelado ou entregue.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/itemPedido/deletarPorId/{{itemId}}"
+						"url": "{{baseUrl}}/api/itemPedido/deletarPorId/1"
 					}
 				}
 			]
 		},
 		{
-			"name": "Chamado e Mensagens",
+			"name": "Chamado",
 			"item": [
 				{
-					"name": "Abrir chamado (status enviado é ignorado)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('sempre ABERTO', () => pm.expect(pm.response.json().status).to.eql('ABERTO'));",
-									"pm.collectionVariables.set('chamadoId', pm.response.json().id);"
-								]
-							}
-						}
-					],
+					"name": "Cadastrar",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -3412,33 +927,12 @@
 						"url": "{{baseUrl}}/api/chamado/cadastrar",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"titulo\": \"Postman chamado {{sufixo}}\",\n  \"descricao\": \"Aberto pela collection\",\n  \"tipoChamado\": \"SUPORTE\",\n  \"prioridade\": \"MEDIA\",\n  \"atendenteId\": \"{{usuarioId}}\",\n  \"clienteId\": \"{{usuarioId}}\",\n  \"status\": \"FECHADO\"\n}"
-						},
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
+							"raw": "{\n  \"titulo\": \"Chamado exemplo\",\n  \"descricao\": \"Descrição do chamado\",\n  \"tipoChamado\": \"SUPORTE\",\n  \"prioridade\": \"MEDIA\",\n  \"atendenteId\": 1,\n  \"clienteId\": 1\n}"
 						}
 					}
 				},
 				{
-					"name": "Prioridade inválida -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));"
-								]
-							}
-						}
-					],
+					"name": "Atualizar",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -3447,28 +941,68 @@
 								"value": "application/json"
 							}
 						],
-						"url": "{{baseUrl}}/api/chamado/cadastrar",
+						"url": "{{baseUrl}}/api/chamado/atualizar",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"titulo\": \"Postman chamado {{sufixo}}\",\n  \"descricao\": \"Aberto pela collection\",\n  \"tipoChamado\": \"SUPORTE\",\n  \"prioridade\": \"Média\",\n  \"atendenteId\": \"{{usuarioId}}\",\n  \"clienteId\": \"{{usuarioId}}\"\n}"
+							"raw": "{\n  \"id\": 1,\n  \"titulo\": \"Chamado exemplo\",\n  \"descricao\": \"Descrição do chamado\",\n  \"tipoChamado\": \"SUPORTE\",\n  \"prioridade\": \"MEDIA\",\n  \"atendenteId\": 1,\n  \"clienteId\": 1\n}"
 						}
 					}
 				},
 				{
-					"name": "Enviar mensagem",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('não lida', () => pm.expect(pm.response.json().lida).to.eql(false));",
-									"pm.collectionVariables.set('mensagemId', pm.response.json().id);"
-								]
-							}
-						}
-					],
+					"name": "Listar",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/chamado/listar"
+					}
+				},
+				{
+					"name": "Paginado",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/chamado/paginado?page=0&size=10&sort=id&direction=desc"
+					}
+				},
+				{
+					"name": "Buscar por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/chamado/buscarPorId/1"
+					}
+				},
+				{
+					"name": "Buscar por título",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/chamado/buscarPorTitulo?titulo=chamado"
+					}
+				},
+				{
+					"name": "Total",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/chamado/total"
+					}
+				},
+				{
+					"name": "Deletar por ID",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/api/chamado/deletarPorId/1"
+					}
+				}
+			]
+		},
+		{
+			"name": "Mensagem",
+			"item": [
+				{
+					"name": "Cadastrar",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -3480,122 +1014,12 @@
 						"url": "{{baseUrl}}/api/mensagem/cadastrar",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"chamadoId\": \"{{chamadoId}}\",\n  \"conteudo\": \"Olá, pode verificar?\"\n}"
-						},
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
+							"raw": "{\n  \"chamadoId\": 1,\n  \"conteudo\": \"Olá, pode verificar?\"\n}"
 						}
 					}
 				},
 				{
-					"name": "Mensagem vazia -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: O conteúdo da mensagem não pode ser vazio!', () => pm.expect(pm.response.json().message).to.eql('O conteúdo da mensagem não pode ser vazio!'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/mensagem/cadastrar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"chamadoId\": \"{{chamadoId}}\",\n  \"conteudo\": \" \"\n}"
-						}
-					}
-				},
-				{
-					"name": "Não lidas = 1",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('1', () => pm.expect(pm.response.json()).to.have.length(1));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/mensagem/naoLidasPorChamado/{{chamadoId}}"
-					}
-				},
-				{
-					"name": "Marcar como lida",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"url": "{{baseUrl}}/api/mensagem/marcarLida/{{mensagemId}}"
-					}
-				},
-				{
-					"name": "Não lidas = 0",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('0', () => pm.expect(pm.response.json()).to.have.length(0));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/mensagem/naoLidasPorChamado/{{chamadoId}}"
-					}
-				},
-				{
-					"name": "Editar mensagem",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('conteúdo', () => pm.expect(pm.response.json().conteudo).to.eql('Texto corrigido'));"
-								]
-							}
-						}
-					],
+					"name": "Atualizar",
 					"request": {
 						"method": "POST",
 						"header": [
@@ -3607,682 +1031,51 @@
 						"url": "{{baseUrl}}/api/mensagem/atualizar",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"id\": \"{{mensagemId}}\",\n  \"chamadoId\": \"{{chamadoId}}\",\n  \"conteudo\": \"Texto corrigido\"\n}"
+							"raw": "{\n  \"id\": 1,\n  \"chamadoId\": 1,\n  \"conteudo\": \"Texto corrigido\"\n}"
 						}
 					}
 				},
 				{
-					"name": "Mensagens do chamado",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
+					"name": "Buscar por ID",
 					"request": {
 						"method": "GET",
 						"header": [],
-						"url": "{{baseUrl}}/api/mensagem/listarPorChamado/{{chamadoId}}"
+						"url": "{{baseUrl}}/api/mensagem/buscarPorId/1"
 					}
 				},
 				{
-					"name": "Resolver chamado",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('registra fechamento', () => { const b = pm.response.json(); pm.expect(b.dataFechamento).to.be.a('string'); pm.expect(b.usuarioFechamentoId).to.be.a('number'); });"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/chamado/atualizar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"titulo\": \"Postman chamado {{sufixo}}\",\n  \"descricao\": \"Aberto pela collection\",\n  \"tipoChamado\": \"SUPORTE\",\n  \"prioridade\": \"MEDIA\",\n  \"atendenteId\": \"{{usuarioId}}\",\n  \"clienteId\": \"{{usuarioId}}\",\n  \"id\": \"{{chamadoId}}\",\n  \"status\": \"RESOLVIDO\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Reabrir (EM_ATENDIMENTO limpa o fechamento)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('sem data de fechamento', () => pm.expect(pm.response.json().dataFechamento).to.eql(null));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/chamado/atualizar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"titulo\": \"Postman chamado {{sufixo}}\",\n  \"descricao\": \"Aberto pela collection\",\n  \"tipoChamado\": \"SUPORTE\",\n  \"prioridade\": \"MEDIA\",\n  \"atendenteId\": \"{{usuarioId}}\",\n  \"clienteId\": \"{{usuarioId}}\",\n  \"id\": \"{{chamadoId}}\",\n  \"status\": \"EM_ATENDIMENTO\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Buscar por título",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('1 resultado', () => pm.expect(pm.response.json()).to.have.length(1));"
-								]
-							}
-						}
-					],
+					"name": "Listar por chamado",
 					"request": {
 						"method": "GET",
 						"header": [],
-						"url": "{{baseUrl}}/api/chamado/buscarPorTitulo?titulo=POSTMAN CHAMADO {{sufixo}}"
+						"url": "{{baseUrl}}/api/mensagem/listarPorChamado/1"
 					}
 				},
 				{
-					"name": "Paginado sort=prioridade",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
+					"name": "Não lidas por chamado",
 					"request": {
 						"method": "GET",
 						"header": [],
-						"url": "{{baseUrl}}/api/chamado/paginado?sort=prioridade&direction=asc"
+						"url": "{{baseUrl}}/api/mensagem/naoLidasPorChamado/1"
 					}
 				},
 				{
-					"name": "Total de chamados",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
+					"name": "Marcar como lida",
 					"request": {
-						"method": "GET",
+						"method": "POST",
 						"header": [],
-						"url": "{{baseUrl}}/api/chamado/total"
+						"url": "{{baseUrl}}/api/mensagem/marcarLida/1"
 					}
 				},
 				{
-					"name": "Fechar chamado",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/chamado/atualizar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"titulo\": \"Postman chamado {{sufixo}}\",\n  \"descricao\": \"Aberto pela collection\",\n  \"tipoChamado\": \"SUPORTE\",\n  \"prioridade\": \"MEDIA\",\n  \"atendenteId\": \"{{usuarioId}}\",\n  \"clienteId\": \"{{usuarioId}}\",\n  \"id\": \"{{chamadoId}}\",\n  \"status\": \"FECHADO\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Chamado fechado não aceita mensagem -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Chamado fechado ou cancelado não aceita mensagens.', () => pm.expect(pm.response.json().message).to.eql('Chamado fechado ou cancelado não aceita mensagens.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/mensagem/cadastrar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"chamadoId\": \"{{chamadoId}}\",\n  \"conteudo\": \"Ainda aí?\"\n}"
-						}
-					}
-				},
-				{
-					"name": "Usuário comum deleta chamado -> 403",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('403', () => pm.response.to.have.status(403));"
-								]
-							}
-						}
-					],
+					"name": "Deletar por ID",
 					"request": {
 						"method": "DELETE",
 						"header": [],
-						"url": "{{baseUrl}}/api/chamado/deletarPorId/{{chamadoId}}",
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
-						}
+						"url": "{{baseUrl}}/api/mensagem/deletarPorId/1"
 					}
 				}
 			]
-		},
-		{
-			"name": "Segurança (token)",
-			"item": [
-				{
-					"name": "Sem token -> 401",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));",
-									"pm.test('mensagem: Usuário não autenticado ou token inválido!', () => pm.expect(pm.response.json().message).to.eql('Usuário não autenticado ou token inválido!'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/produto/listar",
-						"auth": {
-							"type": "noauth"
-						}
-					}
-				},
-				{
-					"name": "Cadastrar role sem token -> 401",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));",
-									"pm.test('mensagem: Usuário não autenticado ou token inválido!', () => pm.expect(pm.response.json().message).to.eql('Usuário não autenticado ou token inválido!'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/role/salvar",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"acesso\": \"ROLE_SEM_TOKEN\"\n}"
-						},
-						"auth": {
-							"type": "noauth"
-						}
-					}
-				},
-				{
-					"name": "Token malformado -> 401",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.collectionVariables.set('tokenInvalido', 'abc.def.ghi');"
-								]
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));",
-									"pm.test('mensagem: Token inválido ou expirado', () => pm.expect(pm.response.json().message).to.eql('Token inválido ou expirado'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/produto/listar",
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenInvalido}}",
-									"type": "string"
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Login com senha errada -> 401",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));",
-									"pm.test('mensagem: Senha inválida', () => pm.expect(pm.response.json().message).to.eql('Senha inválida'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/usuario/login",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"login\": \"{{loginUsuario}}\",\n  \"senha\": \"senha errada\"\n}"
-						},
-						"auth": {
-							"type": "noauth"
-						}
-					}
-				},
-				{
-					"name": "Novo login do usuário comum",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"// o iat do JWT tem precisão de segundos: espera para o token novo ser diferente",
-									"setTimeout(() => {}, 1100);"
-								]
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.collectionVariables.set('tokenUserNovo', pm.response.json().token);"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "Content-Type",
-								"value": "application/json"
-							}
-						],
-						"url": "{{baseUrl}}/api/usuario/login",
-						"body": {
-							"mode": "raw",
-							"raw": "{\n  \"login\": \"{{loginUsuario}}\",\n  \"senha\": \"{{senhaUsuarioTeste}}\"\n}"
-						},
-						"auth": {
-							"type": "noauth"
-						}
-					}
-				},
-				{
-					"name": "Token anterior -> 401",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('401', () => pm.response.to.have.status(401));",
-									"pm.test('mensagem: Token não é mais válido. Foi feito um novo login com este us', () => pm.expect(pm.response.json().message).to.eql('Token não é mais válido. Foi feito um novo login com este usuário.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/produto/listar",
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUser}}",
-									"type": "string"
-								}
-							]
-						}
-					}
-				},
-				{
-					"name": "Token novo -> 200",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/produto/listar",
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenUserNovo}}",
-									"type": "string"
-								}
-							]
-						}
-					}
-				}
-			]
-		},
-		{
-			"name": "Limpeza (admin)",
-			"item": [
-				{
-					"name": "Deletar chamado e mensagens",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/chamado/deletarPorId/{{chamadoId}}"
-					}
-				},
-				{
-					"name": "Deletar movimentação (estorna estoque)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/movimentacaoProduto/deletarPorId/{{movimentacaoId}}"
-					}
-				},
-				{
-					"name": "Estoque voltou a 10",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));",
-									"pm.test('estoque 10', () => pm.expect(pm.response.json().estoque).to.eql(10));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/produto/buscarPorId/{{produtoId}}"
-					}
-				},
-				{
-					"name": "Deletar pedido e itens",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/pedido/deletarPorId/{{pedidoId}}"
-					}
-				},
-				{
-					"name": "Deletar produto",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/produto/deletarPorId/{{produtoId}}"
-					}
-				},
-				{
-					"name": "Deletar categoria",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/categoria/deletarPorId/{{categoriaId}}"
-					}
-				},
-				{
-					"name": "Deletar usuário (e perfis)",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/usuario/deletarPorId/{{usuarioId}}"
-					}
-				},
-				{
-					"name": "Deletar cliente/funcionário",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/clienteFuncionario/deletarPorId/{{cfId}}"
-					}
-				},
-				{
-					"name": "Deletar pessoa",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('200', () => pm.response.to.have.status(200));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/pessoa/deletarPorId/{{pessoaId}}"
-					}
-				},
-				{
-					"name": "Pessoa não existe mais -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Pessoa não encontrada para a empresa logada.', () => pm.expect(pm.response.json().message).to.eql('Pessoa não encontrada para a empresa logada.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": "{{baseUrl}}/api/pessoa/buscarPorId/{{pessoaId}}"
-					}
-				},
-				{
-					"name": "Deletar de novo -> 400",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('400', () => pm.response.to.have.status(400));",
-									"pm.test('mensagem: Pessoa não encontrada para a empresa logada, portanto não po', () => pm.expect(pm.response.json().message).to.eql('Pessoa não encontrada para a empresa logada, portanto não pode ser deletada.'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": "{{baseUrl}}/api/pessoa/deletarPorId/{{pessoaId}}"
-					}
-				}
-			],
-			"description": "Apaga tudo o que a collection criou. Rode a collection inteira, em ordem."
 		}
 	]
 }
